@@ -30,8 +30,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x07130f);
-scene.fog = new THREE.Fog(0x07130f, 7, 16);
+scene.background = new THREE.Color(0xe8e3d8);
+scene.fog = new THREE.Fog(0xe8e3d8, 8, 18);
 
 const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
 camera.position.set(1.55, 2.35, 3.45);
@@ -50,8 +50,8 @@ controls.zoomSpeed = 0.8;
 controls.autoRotateSpeed = 0.45;
 
 /* إضاءة */
-scene.add(new THREE.HemisphereLight(0xdceee4, 0x0d1a15, 0.85));
-const key = new THREE.DirectionalLight(0xfff1d9, 2.6);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xcfc6b4, 1.35));
+const key = new THREE.DirectionalLight(0xfff6ea, 2.1);
 key.position.set(2.6, 4.4, 2.8);
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
@@ -61,7 +61,7 @@ key.shadow.camera.left = -3; key.shadow.camera.right = 3;
 key.shadow.camera.top = 3; key.shadow.camera.bottom = -3;
 key.shadow.bias = -0.0015;
 scene.add(key);
-const rim = new THREE.DirectionalLight(0x9fd8c4, 0.9);
+const rim = new THREE.DirectionalLight(0xe6ddcb, 0.75);
 rim.position.set(-3, 2.4, -3);
 scene.add(rim);
 
