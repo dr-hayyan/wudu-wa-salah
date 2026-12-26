@@ -110,6 +110,26 @@ function build(root, opts) {
     return geo;
   }
 
+  /* تلوين بدن واحد: الذراعان قماش، الباقي جلد — لا يمكن أن ينفصل الكمّ */
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0, vertexColors: true });
+  body.material = bodyMat;
+  (function bodyColors() {
+    const geo = body.geometry;
+    const SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight;
+    const n = geo.attributes.position.count;
+    const col = new Float32Array(n * 3);
+    const skinC = new THREE.Color(SKIN), clothC = new THREE.Color(CLOTH);
+    const sb = body.skeleton.bones;
+    const armSet = new Set(['shL', 'uaL', 'shR', 'uaR'].map(k => sb.indexOf(bones[k])).filter(i => i >= 0));
+    for (let i = 0; i < n; i++) {
+      let best = 0, bw = -1;
+      for (let j = 0; j < 4; j++) { const w = SW.getComponent(i, j); if (w > bw) { bw = w; best = SI.getComponent(i, j); } }
+      const c = armSet.has(best) ? clothC : skinC;
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  })();
+
   const clothMat = new THREE.MeshStandardMaterial({ color: CLOTH, roughness: 0.96, metalness: 0, side: THREE.DoubleSide });
   const garments = [];
   function garment(geo) {
@@ -136,11 +156,16 @@ function build(root, opts) {
 
   /* صدر الثوب */
   (function torso() {
-    const N = 20, RINGS = [[1.00, 0.168, 0.78], [1.10, 0.175, 0.78], [1.22, 0.185, 0.76], [1.32, 0.192, 0.74], [1.39, 0.180, 0.72], [1.43, 0.125, 0.70]];
+    const N = 20, RINGS = [[1.44, 0.130, 0.72], [1.40, 0.192, 0.74], [1.34, 0.208, 0.76], [1.26, 0.210, 0.78], [1.18, 0.196, 0.79], [1.10, 0.152, 0.80], [1.02, 0.140, 0.80]];
     const pos = [], idx = [];
     RINGS.forEach(r => { ring(N, r[1], r[0], r[2], 0.01).forEach(p => pos.push(p)); });
     for (let i = 0; i < RINGS.length - 1; i++) stitch(idx, i * N, N);
-    garment(skinGeo(pos, idx));
+    /* أوزان العمود الفقري فقط: لا تنجرف أكتاف الثوب مع الذراعين */
+    garment(skinGeoW(pos, idx, (i, v) => {
+      const y = v.y, t = (a, b) => Math.min(1, Math.max(0, (y - a) / (b - a)));
+      const s1 = t(1.04, 1.18), s2 = t(1.22, 1.34);
+      return [['hips', 1 - s1], ['spine1', s1 * (1 - s2)], ['spine2', s2]];
+    }));
   })();
 
   /* التنّورة */
@@ -152,53 +177,7 @@ function build(root, opts) {
     garment(skinGeo(pos, idx));
   })();
 
-  /* الكمّان — شبكة صلبة معلّقة على عظمة العضد (تتبع العظم بدقة) */
-  function rigid(geo, boneKey) {
-    const b = bones[boneKey];
-    const m = new THREE.Mesh(geo, clothMat);
-    m.matrixAutoUpdate = true;
-    b.add(m);
-    b.updateWorldMatrix(true, false);
-    m.applyMatrix4(b.matrixWorld.clone().invert());
-    m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
-    garments.push(m);
-    return m;
-  }
-  ['L', 'R'].forEach(side => {
-    const sh = bpos('sh' + side), el = bpos('fa' + side);
-    const dir = el.clone().sub(sh); const len = dir.length(); dir.normalize();
-    const sideV = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize();
-    const upV = new THREE.Vector3().crossVectors(sideV, dir).normalize();
-    const N = 12, pos = [], idx = [];
-    const steps = [[-0.02, 0.060], [0.22, 0.088], [0.58, 0.094], [0.88, 0.086]];
-    steps.forEach(st => {
-      const c = sh.clone().addScaledVector(dir, len * st[0]);
-      for (let i = 0; i < N; i++) {
-        const t = i / N * Math.PI * 2;
-        pos.push(c.clone().addScaledVector(sideV, Math.sin(t) * st[1]).addScaledVector(upV, Math.cos(t) * st[1] * 0.92));
-      }
-    });
-    for (let i = 0; i < steps.length - 1; i++) stitch(idx, i * N, N);
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos.flatMap(v => [v.x, v.y, v.z]), 3));
-    geo.setIndex(idx); geo.computeVertexNormals();
-    rigid(geo, 'ua' + side);
-
-    /* كتف كروي */
-    const c = bpos('sh' + side), R = 0.100, N2 = 14, LAT = 9, p2 = [], i2 = [];
-    for (let jl = 0; jl <= LAT; jl++) {
-      const th = jl / LAT * Math.PI, rr = Math.sin(th) * R, yy = Math.cos(th) * R * 0.95;
-      for (let k = 0; k < N2; k++) {
-        const t = k / N2 * Math.PI * 2;
-        p2.push(V(c.x + Math.sin(t) * rr, c.y + yy, c.z + Math.cos(t) * rr));
-      }
-    }
-    for (let jl = 0; jl < LAT; jl++) stitch(i2, jl * N2, N2);
-    const g2 = new THREE.BufferGeometry();
-    g2.setAttribute('position', new THREE.Float32BufferAttribute(p2.flatMap(v => [v.x, v.y, v.z]), 3));
-    g2.setIndex(i2); g2.computeVertexNormals();
-    rigid(g2, 'sh' + side);
-  });
+  /* لا كمّ منفصل: ذراعا البدن نفسه يتلوّنان بلون القماش (انظر bodyColors) */
 
   /* ياقة */
   (function collar() {
@@ -235,9 +214,9 @@ function build(root, opts) {
       hij.scale.set(1.02, 1.14, 1.06); hij.position.set(0, 0.012, -0.022); hij.castShadow = true;
       const face = new THREE.Mesh(new THREE.SphereGeometry(0.080, 28, 20), skinMat);
       face.scale.set(1, 1.20, 0.52); face.position.set(0, 0.0, 0.090);
-      const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.158, 0.27, 24, 1, true),
+      const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.070, 0.142, 0.22, 24, 1, true),
         new THREE.MeshStandardMaterial({ color: HIJAB, roughness: 0.98, metalness: 0, side: THREE.DoubleSide }));
-      drape.position.set(0, -0.185, -0.02); drape.scale.z = 0.88; drape.castShadow = true;
+      drape.position.set(0, -0.160, -0.02); drape.scale.z = 0.88; drape.castShadow = true;
       acc = [hij, face, drape];
     } else {
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.110, 32, 18, 0, Math.PI * 2, 0, Math.PI * 0.34),
@@ -273,12 +252,36 @@ export function makePoser(fig) {
   const _v = new THREE.Vector3(), _q = new THREE.Quaternion();
   fig.resetPose();
   root.updateMatrixWorld(true);
+  const geo = fig.body.geometry, P = geo.attributes.position;
+  const SI = geo.attributes.skinIndex, SW = geo.attributes.skinWeight;
+  const sb = fig.body.skeleton.bones;
+  const wv = new THREE.Vector3();
   for (const k in CHAIN) {
     const b = bones[k], c = bones[CHAIN[k]];
     if (!b || !c) continue;
     const bp = new THREE.Vector3(), cp = new THREE.Vector3();
     b.getWorldPosition(bp); c.getWorldPosition(cp);
     const dir = cp.sub(bp).normalize();
+    const iq = b.getWorldQuaternion(new THREE.Quaternion()).invert();
+    AX[k] = dir.applyQuaternion(iq).normalize();
+  }
+  /* العظام الطرفية (الساعد مثلًا) لا ابن لها: نأخذ محورها من أبعد رأس يتبعها في الشبكة */
+  for (const k of ORDER) {
+    if (AX[k]) continue;
+    const b = bones[k]; if (!b) continue;
+    const bi = sb.indexOf(b); if (bi < 0) continue;
+    const bp = new THREE.Vector3(); b.getWorldPosition(bp);
+    let far = null, fd = -1;
+    for (let i = 0; i < P.count; i++) {
+      let hit = false;
+      for (let j = 0; j < 4; j++) { if (SI.getComponent(i, j) === bi && SW.getComponent(i, j) > 0.2) { hit = true; break; } }
+      if (!hit) continue;
+      wv.fromBufferAttribute(P, i).applyMatrix4(fig.body.matrixWorld);
+      const d = wv.distanceToSquared(bp);
+      if (d > fd) { fd = d; far = wv.clone(); }
+    }
+    if (!far) continue;
+    const dir = far.sub(bp).normalize();
     const iq = b.getWorldQuaternion(new THREE.Quaternion()).invert();
     AX[k] = dir.applyQuaternion(iq).normalize();
   }
@@ -294,6 +297,20 @@ export function makePoser(fig) {
     root.updateMatrixWorld(true);
   }
 
+  const _bv = new THREE.Vector3();
+  function minSkinnedY() {
+    const b = fig.body, geo = b.geometry, pos = geo.attributes.position;
+    const fn = b.applyBoneTransform ? 'applyBoneTransform' : 'boneTransform';
+    let min = Infinity;
+    for (let i = 0; i < pos.count; i++) {
+      _bv.fromBufferAttribute(pos, i);
+      b[fn](i, _bv);
+      _bv.applyMatrix4(b.matrixWorld);
+      if (_bv.y < min) min = _bv.y;
+    }
+    return min;
+  }
+
   return function applyPose(pose) {
     fig.resetPose();
     for (const k of ORDER) { const t = pose.aim && pose.aim[k]; if (t) aim(k, t); }
@@ -307,9 +324,8 @@ export function makePoser(fig) {
     }
     root.position.y = pose.drop || 0;
     root.updateMatrixWorld(true);
-    if (!pose.drop) {
-      const box = new THREE.Box3().setFromObject(root);
-      if (box.min.y < -0.005) { root.position.y -= box.min.y; root.updateMatrixWorld(true); }
-    }
+    /* إنزال المجسّم حتى تلمس القدمان الأرض بالظبط */
+    const y0 = minSkinnedY();
+    if (isFinite(y0)) { root.position.y -= y0; root.updateMatrixWorld(true); }
   };
 }

@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { POSES5, collectBones, applyHumanPose } from './human.js?v=9';
-import { loadFigure } from './fig-cesium.js?v=1';
+import { POSES6 } from './poses-cesium.js?v=3';
+import { loadFigure, makePoser } from './fig-cesium.js?v=4';
 import { POSES, applyPose, lerpPose } from './poses.js';
 
 const C = window.CONTENT;
@@ -16,8 +16,13 @@ const state = {
 };
 try { Object.assign(state, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} };
-const _qg = new URLSearchParams(location.search).get('g');
+const _qs = new URLSearchParams(location.search);
+const _qg = _qs.get('g');
 if (_qg === 'male' || _qg === 'female') state.gender = _qg;
+if (_qs.get('route')) state.route = _qs.get('route');
+if (_qs.get('step')) { state.wuduStep = +_qs.get('step'); state.salahStep = +_qs.get('step'); }
+if (_qs.get('prayer')) state.prayer = _qs.get('prayer');
+if (_qs.get('lang')) state.lang = _qs.get('lang');
 const T = () => C[state.lang];
 
 /* ================= المشهد ================= */
@@ -59,7 +64,7 @@ key.shadow.camera.near = 1;
 key.shadow.camera.far = 14;
 key.shadow.camera.left = -3; key.shadow.camera.right = 3;
 key.shadow.camera.top = 3; key.shadow.camera.bottom = -3;
-key.shadow.bias = -0.0015;
+  key.shadow.bias = -0.0004; key.shadow.normalBias = 0.035;
 scene.add(key);
 const rim = new THREE.DirectionalLight(0xe6ddcb, 0.75);
 rim.position.set(-3, 2.4, -3);
@@ -68,7 +73,7 @@ scene.add(rim);
 /* الأرضية */
 const floor = new THREE.Mesh(
   new THREE.CircleGeometry(14, 64),
-  new THREE.MeshStandardMaterial({ color: 0x0f221c, roughness: 1, metalness: 0 })
+  new THREE.MeshStandardMaterial({ color: 0xd9d2c1, roughness: 1, metalness: 0 })
 );
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
@@ -118,50 +123,45 @@ rug.position.y = 0.004;
 rug.receiveShadow = true;
 scene.add(rug);
 
-/* حوض الوضوء */
+/* حوض الوضوء — حوض خزفي فاتح بماء جارٍ */
 const basin = new THREE.Group();
-const bowl = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.42, 0.34, 0.26, 28),
-  new THREE.MeshStandardMaterial({ color: 0x3c4a44, roughness: 0.8 })
-);
-bowl.position.y = 0.13;
-bowl.castShadow = true; bowl.receiveShadow = true;
-basin.add(bowl);
+const ceramic = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.42, metalness: 0.02 });
+const bowlOut = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.30, 0.24, 36, 1, true), ceramic);
+bowlOut.position.y = 0.14; bowlOut.castShadow = true; bowlOut.receiveShadow = true;
+bowlOut.material.side = THREE.DoubleSide;
+basin.add(bowlOut);
+const bowlIn = new THREE.Mesh(new THREE.CylinderGeometry(0.355, 0.26, 0.22, 36, 1, true), new THREE.MeshStandardMaterial({ color: 0xe6e0d4, roughness: 0.35, side: THREE.DoubleSide }));
+bowlIn.position.y = 0.15; basin.add(bowlIn);
+const bowlBase = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.26, 0.03, 36), ceramic);
+bowlBase.position.y = 0.015; bowlBase.castShadow = true; basin.add(bowlBase);
 const water = new THREE.Mesh(
-  new THREE.CircleGeometry(0.37, 28),
-  new THREE.MeshStandardMaterial({ color: 0x6fb6b0, roughness: 0.15, metalness: 0.35, transparent: true, opacity: 0.85 })
+  new THREE.CircleGeometry(0.345, 36),
+  new THREE.MeshStandardMaterial({ color: 0x6fb6c4, roughness: 0.08, metalness: 0.25, transparent: true, opacity: 0.9 })
 );
-water.rotation.x = -Math.PI / 2;
-water.position.y = 0.255;
-basin.add(water);
-const tap = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.035, 0.035, 0.34, 12),
-  new THREE.MeshStandardMaterial({ color: 0xc9a25c, roughness: 0.35, metalness: 0.8 })
-);
-tap.position.set(0, 0.62, -0.30);
-tap.rotation.x = 0.35;
-tap.castShadow = true;
-basin.add(tap);
-const spout = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.028, 0.028, 0.22, 12),
-  new THREE.MeshStandardMaterial({ color: 0xc9a25c, roughness: 0.35, metalness: 0.8 })
-);
-spout.position.set(0, 0.80, -0.12);
-spout.rotation.x = Math.PI / 2 - 0.35;
-basin.add(spout);
+water.rotation.x = -Math.PI / 2; water.position.y = 0.20; basin.add(water);
+const tapBase = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.10, 16), ceramic);
+tapBase.position.set(0, 0.30, -0.34); basin.add(tapBase);
+const tap = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.42, 16),
+  new THREE.MeshStandardMaterial({ color: 0xc9a25c, roughness: 0.28, metalness: 0.85 }));
+tap.position.set(0, 0.53, -0.34); tap.castShadow = true; basin.add(tap);
+const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.24, 16),
+  new THREE.MeshStandardMaterial({ color: 0xc9a25c, roughness: 0.28, metalness: 0.85 }));
+spout.position.set(0, 0.735, -0.23); spout.rotation.x = Math.PI / 2; basin.add(spout);
 const stream = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.012, 0.016, 0.52, 8, 1, true),
-  new THREE.MeshStandardMaterial({ color: 0xbfe8ea, transparent: true, opacity: 0.55, roughness: 0.1, metalness: 0.2, side: THREE.DoubleSide })
+  new THREE.CylinderGeometry(0.013, 0.018, 0.53, 10, 1, true),
+  new THREE.MeshStandardMaterial({ color: 0xbfe8ea, transparent: true, opacity: 0.62, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide })
 );
-stream.position.set(0, 0.53, -0.02);
-basin.add(stream);
-basin.scale.setScalar(0.72);
-basin.position.set(0.62, 0, 0.34);
+stream.position.set(0, 0.465, -0.115); basin.add(stream);
+const splash = new THREE.Mesh(new THREE.RingGeometry(0.02, 0.075, 18),
+  new THREE.MeshStandardMaterial({ color: 0xd8f2f4, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
+splash.rotation.x = -Math.PI / 2; splash.position.set(0, 0.203, -0.115); basin.add(splash);
+basin.scale.setScalar(0.78);
+basin.position.set(0.60, 0, 0.30);
 basin.visible = false;
 scene.add(basin);
 
 /* المجسّم: CesiumMan + ثوب + رأس كرة */
-const FIG = { root: null, bones: null, group: new THREE.Group(), ready: false, skinned: [], cloth: [], head: new THREE.Group(), fig: null };
+const FIG = { root: null, bones: null, group: new THREE.Group(), ready: false, skinned: [], cloth: [], head: new THREE.Group(), fig: null, poser: null };
 
 function syncHead() {}
 scene.add(FIG.group);
@@ -180,13 +180,13 @@ function clonePose(p) {
   return o;
 }
 function applyCur() {
-  if (!FIG.ready) return;
-  applyHumanPose(FIG.root, FIG.bones, { aim: CUR.aim, drop: CUR.drop, tweak: CUR.tweak });
+  if (!FIG.ready || !FIG.poser) return;
+  FIG.poser({ aim: CUR.aim, drop: CUR.drop, tweak: CUR.tweak });
 }
 function setPose(name) {
   wantPose = name;
   const key = PMAP[name] || 'qiyam';
-  const target = POSES5[key] || POSES5.qiyam;
+  const target = POSES6[key] || POSES6.qiyam;
   if (!FIG.ready) { pendingPose = key; return; }
   if (window.__instantPose) { const c = clonePose(target); CUR.aim = c.aim; CUR.drop = c.drop; CUR.tweak = c.tweak; applyCur(); syncHead(); return; }
   poseFrom = { aim: {}, drop: CUR.drop, tweak: CUR.tweak };
@@ -225,8 +225,9 @@ loadFigure({ url: './assets/models/cesium-man.glb', gender: state.gender }).then
   FIG.cloth = fig.garments;
   FIG.skinned = [fig.body];
   FIG.group.add(fig.root);
+  FIG.poser = makePoser(fig);
   FIG.ready = true;
-  const first = POSES5[pendingPose] || POSES5.qiyam;
+  const first = POSES6[pendingPose] || POSES6.qiyam;
   const c = clonePose(first);
   CUR.aim = c.aim; CUR.drop = c.drop; CUR.tweak = c.tweak;
   applyCur();
@@ -244,6 +245,7 @@ function tick(now) {
     water.position.y = 0.252 + Math.sin(now * 0.004) * 0.004;
     stream.scale.y = 1 + Math.sin(now * 0.006) * 0.06;
     stream.material.opacity = 0.45 + Math.abs(Math.sin(now * 0.004)) * 0.25;
+    splash.scale.setScalar(0.85 + Math.abs(Math.sin(now * 0.005)) * 0.35);
   }
   controls.autoRotate = state.autoRotate && state.route !== 'home';
   controls.update();
@@ -473,6 +475,17 @@ if (window.ResizeObserver) {
 /* البداية */
 const qs = new URLSearchParams(location.search);
 window.__instantPose = qs.get('instant') === '1';
+if (qs.get('audit')) {
+  setTimeout(() => {
+    try { document.getElementById('btnListen').click(); } catch (e) {}
+    setTimeout(() => {
+      const de = document.documentElement, a = window.__wsAudio;
+      document.title = 'AUDIT sw=' + de.scrollWidth + ' cw=' + de.clientWidth + ' bodySW=' + document.body.scrollWidth +
+        ' paused=' + (a ? a.paused : 'none') + ' src=' + (a && a.src ? a.src.split('/').slice(-2).join('/') : '') +
+        ' lang=' + state.lang + ' route=' + state.route + ' t=' + (a ? a.currentTime.toFixed(2) : '');
+    }, 1800);
+  }, 1500);
+}
 if (qs.get('rot') === '0') { state.autoRotate = false; }
 if (qs.get('lang') === 'ar' || qs.get('lang') === 'es') state.lang = qs.get('lang');
 if (qs.get('g') === 'male' || qs.get('g') === 'female') state.gender = qs.get('g');

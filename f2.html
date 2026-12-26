@@ -3,7 +3,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { loadFigure } from './assets/js/fig-cesium.js';
-import { POSES5 } from './assets/js/human.js';
+import { POSES6 } from './assets/js/poses-cesium.js';
 import { makePoser } from './assets/js/fig-cesium.js';
 
 const Q = new URLSearchParams(location.search);
@@ -29,6 +29,7 @@ key.position.set(2.6, 4.4, 2.8); key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
 key.shadow.camera.near = 1; key.shadow.camera.far = 14;
 key.shadow.camera.left = -3; key.shadow.camera.right = 3; key.shadow.camera.top = 3; key.shadow.camera.bottom = -3;
+  key.shadow.bias = -0.0004; key.shadow.normalBias = 0.035;
 scene.add(key);
 const rim = new THREE.DirectionalLight(0xe6ddcb, 0.75); rim.position.set(-3, 2.4, -3); scene.add(rim);
 
@@ -38,9 +39,9 @@ floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 /* سجادة */
 const rugMat = new THREE.MeshStandardMaterial({ color: 0x2f5d52, roughness: 0.95 });
 const rug = new THREE.Mesh(new THREE.PlaneGeometry(1.70, 2.40), rugMat);
-rug.rotation.x = -Math.PI / 2; rug.position.y = 0.004; rug.receiveShadow = true; scene.add(rug);
+rug.rotation.x = -Math.PI / 2; rug.position.y = 0.001; rug.receiveShadow = true; scene.add(rug);
 const border = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 2.22), new THREE.MeshStandardMaterial({ color: 0x25524a, roughness: 0.95 }));
-border.rotation.x = -Math.PI / 2; border.position.y = 0.006; border.receiveShadow = true; scene.add(border);
+border.rotation.x = -Math.PI / 2; border.position.y = 0.002; border.receiveShadow = true; scene.add(border);
 
 const camera = new THREE.PerspectiveCamera(34, 700 / 800, 0.1, 60);
 camera.position.set(2.35, 1.75, 3.35);
@@ -57,7 +58,7 @@ LOG.push('start');
 loadFigure({ url: './assets/models/cesium-man.glb', gender: SEX === 'f' ? 'female' : 'male' }).then(fig => {
   LOG.push('loaded');
   scene.add(fig.root);
-  const pose = POSES5[POSE] || POSES5.qiyam;
+  const pose = POSES6[POSE] || POSES6.qiyam;
   const p = { aim: {}, drop: pose.drop || 0, tweak: pose.tweak };
   for (const k in pose.aim) p.aim[k] = pose.aim[k].clone();
   const applyPose = makePoser(fig);
@@ -84,7 +85,19 @@ loadFigure({ url: './assets/models/cesium-man.glb', gender: SEX === 'f' ? 'femal
     }
     lines.push(k.padEnd(6) + ' p ' + p0.toArray().map(v=>v.toFixed(2)).join(',') + ' | +Y ' + up.toArray().map(v=>v.toFixed(2)).join(',') + ' | toChild ' + cd);
   }
-  document.title = 'OK ' + POSE;
+  const wv = k => { const v = new THREE.Vector3(); fig.bones[k].getWorldPosition(v); return v; };
+  const hips = wv('hips'), head = wv('head'), knee = wv('snL'), hand = wv('faL');
+  /* تأطير تلقائي: يضبط المسافة والهدف حسب حجم المجسّم */
+  const bb = new THREE.Box3().setFromObject(fig.root);
+  const bs = bb.getSize(new THREE.Vector3()), bc = bb.getCenter(new THREE.Vector3());
+  const need = Math.max(bs.y, Math.max(bs.x, bs.z) * 1.35);
+  const dir = new THREE.Vector3(0.62, 0.42, 1).normalize();
+  const dist = need * 1.65;
+  camera.position.copy(bc).addScaledVector(dir, dist);
+  camera.lookAt(bc.x, bc.y - 0.02, bc.z);
+  camera.updateProjectionMatrix();
+  renderer.render(scene, camera);
+  document.title = 'OK ' + POSE + ' hips' + hips.y.toFixed(2) + ' head' + head.y.toFixed(2) + ' knee' + knee.y.toFixed(2) + ' hand' + hand.y.toFixed(2) + ' z' + hand.z.toFixed(2);
   renderer.render(scene, camera);
 dbg.textContent += '\nLOG ' + LOG.join(',');
 }).catch(e => { LOG.push('catch ' + e.message); dbg.textContent = LOG.join(' | '); document.title = 'ERR ' + e.message; });
