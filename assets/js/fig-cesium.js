@@ -256,7 +256,7 @@ function build(root, opts) {
   }
   for (const [sh, ua, fa] of [['shL', 'uaL', 'faL'], ['shR', 'uaR', 'faR']]) {
     if (bones[sh] && bones[ua] && bones[fa]) {
-      blobAt(bones[fa], limbTip(ua, fa, 0.055), 0.050, 0.072, 0.033);
+      blobAt(bones[fa], limbTip(ua, fa, 0.032), 0.030, 0.043, 0.019);
     }
   }
   for (const [sn, ft, to] of [['snL', 'ftL', 'toL'], ['snR', 'ftR', 'toR']]) {

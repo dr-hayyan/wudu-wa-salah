@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { POSES6 } from './poses-cesium.js?v=3';
-import { loadFigure, makePoser } from './fig-cesium.js?v=5';
+import { loadFigure, makePoser } from './fig-cesium.js?v=6';
 import { POSES, applyPose, lerpPose } from './poses.js';
 
 const C = window.CONTENT;
@@ -150,20 +150,20 @@ water.rotation.x = -Math.PI / 2; water.position.y = 0.195; basin.add(water);
 /* حنفية نحاسية */
 const tapBase = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.042, 0.06, 16), brass);
 tapBase.position.set(0, 0.235, -0.145); basin.add(tapBase);
-const tap = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.40, 16), brass);
-tap.position.set(0, 0.455, -0.145); tap.castShadow = true; basin.add(tap);
-const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.17, 16), brass);
-spout.position.set(0, 0.650, -0.065); spout.rotation.x = Math.PI / 2; spout.castShadow = true; basin.add(spout);
+const tap = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.032, 0.24, 16), brass);
+tap.position.set(0, 0.375, -0.145); tap.castShadow = true; basin.add(tap);
+const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.16, 16), brass);
+spout.position.set(0, 0.500, -0.070); spout.rotation.x = Math.PI / 2; spout.castShadow = true; basin.add(spout);
 const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.020, 0.055, 12), brass);
-nozzle.position.set(0, 0.625, 0.020); basin.add(nozzle);
+nozzle.position.set(0, 0.478, 0.010); basin.add(nozzle);
 const stream = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.009, 0.013, 0.42, 10, 1, true),
+  new THREE.CylinderGeometry(0.009, 0.013, 0.29, 10, 1, true),
   new THREE.MeshStandardMaterial({ color: 0xbfe8ea, transparent: true, opacity: 0.6, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide })
 );
-stream.position.set(0, 0.395, 0.020); basin.add(stream);
+stream.position.set(0, 0.335, 0.010); basin.add(stream);
 const splash = new THREE.Mesh(new THREE.RingGeometry(0.014, 0.052, 18),
   new THREE.MeshStandardMaterial({ color: 0xd8f2f4, transparent: true, opacity: 0.65, side: THREE.DoubleSide }));
-splash.rotation.x = -Math.PI / 2; splash.position.set(0, 0.198, 0.020); basin.add(splash);
+splash.rotation.x = -Math.PI / 2; splash.position.set(0, 0.198, 0.010); basin.add(splash);
 basin.scale.setScalar(0.86);
 basin.position.set(0.62, 0, 0.30);
 basin.visible = false;
