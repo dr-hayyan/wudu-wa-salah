@@ -154,8 +154,8 @@ export function buildFigure(gender) {
     head.add(hijab);
     /* فتحة الوجه */
     const face = mesh(new THREE.SphereGeometry(0.078, 22, 16), mat(SKIN, 0.94));
-    face.scale.set(0.82, 1.02, 0.55);
-    face.position.set(0, 0.070, 0.082);
+    face.scale.set(0.86, 1.02, 0.80);
+    face.position.set(0, 0.066, 0.098);
     head.add(face);
     /* طرف الحجاب على الكتفين */
     const drape = mesh(new THREE.CylinderGeometry(0.126, 0.216, 0.30, 30, 1, true), mat(CLOTH2, 0.96, THREE.DoubleSide));
