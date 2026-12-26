@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { POSES6 } from './poses-cesium.js?v=3';
-import { loadFigure, makePoser } from './fig-cesium.js?v=4';
+import { loadFigure, makePoser } from './fig-cesium.js?v=5';
 import { POSES, applyPose, lerpPose } from './poses.js';
 
 const C = window.CONTENT;
@@ -127,38 +127,45 @@ scene.add(rug);
 
 /* حوض الوضوء — حوض خزفي فاتح بماء جارٍ */
 const basin = new THREE.Group();
-const ceramic = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.42, metalness: 0.02 });
-const bowlOut = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.30, 0.24, 36, 1, true), ceramic);
-bowlOut.position.y = 0.14; bowlOut.castShadow = true; bowlOut.receiveShadow = true;
-bowlOut.material.side = THREE.DoubleSide;
-basin.add(bowlOut);
-const bowlIn = new THREE.Mesh(new THREE.CylinderGeometry(0.355, 0.26, 0.22, 36, 1, true), new THREE.MeshStandardMaterial({ color: 0xe6e0d4, roughness: 0.35, side: THREE.DoubleSide }));
-bowlIn.position.y = 0.15; basin.add(bowlIn);
-const bowlBase = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.26, 0.03, 36), ceramic);
-bowlBase.position.y = 0.015; bowlBase.castShadow = true; basin.add(bowlBase);
+const ceramic = new THREE.MeshStandardMaterial({ color: 0xf6f3ec, roughness: 0.38, metalness: 0.02 });
+const brass = new THREE.MeshStandardMaterial({ color: 0xc9a25c, roughness: 0.26, metalness: 0.9 });
+/* حوض مستطيل بسيط */
+const BW = 0.64, BD = 0.46, BH = 0.19, BT = 0.032;
+function bwall(w, h, d, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), ceramic);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; basin.add(m); return m;
+}
+bwall(BW, BH, BT, 0, BH / 2 + 0.02, -BD / 2 + BT / 2);
+bwall(BW, BH, BT, 0, BH / 2 + 0.02, BD / 2 - BT / 2);
+bwall(BT, BH, BD, -BW / 2 + BT / 2, BH / 2 + 0.02, 0);
+bwall(BT, BH, BD, BW / 2 - BT / 2, BH / 2 + 0.02, 0);
+bwall(BW, BT, BD, 0, 0.035, 0);
+const bowlBase = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.25, 0.05, 24), ceramic);
+bowlBase.position.y = 0.018; bowlBase.castShadow = true; basin.add(bowlBase);
 const water = new THREE.Mesh(
-  new THREE.CircleGeometry(0.345, 36),
-  new THREE.MeshStandardMaterial({ color: 0x6fb6c4, roughness: 0.08, metalness: 0.25, transparent: true, opacity: 0.9 })
+  new THREE.PlaneGeometry(BW - 2 * BT - 0.01, BD - 2 * BT - 0.01),
+  new THREE.MeshStandardMaterial({ color: 0x8ec6d0, roughness: 0.05, metalness: 0.25, transparent: true, opacity: 0.88 })
 );
-water.rotation.x = -Math.PI / 2; water.position.y = 0.20; basin.add(water);
-const tapBase = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.10, 16), ceramic);
-tapBase.position.set(0, 0.30, -0.34); basin.add(tapBase);
-const tap = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.42, 16),
-  new THREE.MeshStandardMaterial({ color: 0xc9a25c, roughness: 0.28, metalness: 0.85 }));
-tap.position.set(0, 0.53, -0.34); tap.castShadow = true; basin.add(tap);
-const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.24, 16),
-  new THREE.MeshStandardMaterial({ color: 0xc9a25c, roughness: 0.28, metalness: 0.85 }));
-spout.position.set(0, 0.735, -0.23); spout.rotation.x = Math.PI / 2; basin.add(spout);
+water.rotation.x = -Math.PI / 2; water.position.y = 0.195; basin.add(water);
+/* حنفية نحاسية */
+const tapBase = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.042, 0.06, 16), brass);
+tapBase.position.set(0, 0.235, -0.145); basin.add(tapBase);
+const tap = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.40, 16), brass);
+tap.position.set(0, 0.455, -0.145); tap.castShadow = true; basin.add(tap);
+const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.17, 16), brass);
+spout.position.set(0, 0.650, -0.065); spout.rotation.x = Math.PI / 2; spout.castShadow = true; basin.add(spout);
+const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.020, 0.055, 12), brass);
+nozzle.position.set(0, 0.625, 0.020); basin.add(nozzle);
 const stream = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.013, 0.018, 0.53, 10, 1, true),
-  new THREE.MeshStandardMaterial({ color: 0xbfe8ea, transparent: true, opacity: 0.62, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide })
+  new THREE.CylinderGeometry(0.009, 0.013, 0.42, 10, 1, true),
+  new THREE.MeshStandardMaterial({ color: 0xbfe8ea, transparent: true, opacity: 0.6, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide })
 );
-stream.position.set(0, 0.465, -0.115); basin.add(stream);
-const splash = new THREE.Mesh(new THREE.RingGeometry(0.02, 0.075, 18),
-  new THREE.MeshStandardMaterial({ color: 0xd8f2f4, transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
-splash.rotation.x = -Math.PI / 2; splash.position.set(0, 0.203, -0.115); basin.add(splash);
-basin.scale.setScalar(0.78);
-basin.position.set(0.60, 0, 0.30);
+stream.position.set(0, 0.395, 0.020); basin.add(stream);
+const splash = new THREE.Mesh(new THREE.RingGeometry(0.014, 0.052, 18),
+  new THREE.MeshStandardMaterial({ color: 0xd8f2f4, transparent: true, opacity: 0.65, side: THREE.DoubleSide }));
+splash.rotation.x = -Math.PI / 2; splash.position.set(0, 0.198, 0.020); basin.add(splash);
+basin.scale.setScalar(0.86);
+basin.position.set(0.62, 0, 0.30);
 basin.visible = false;
 scene.add(basin);
 
@@ -259,7 +266,7 @@ function tick(now) {
   stepPose(dt);
   /* ماء متحرك */
   if (basin.visible) {
-    water.position.y = 0.252 + Math.sin(now * 0.004) * 0.004;
+    water.position.y = 0.195 + Math.sin(now * 0.004) * 0.003;
     stream.scale.y = 1 + Math.sin(now * 0.006) * 0.06;
     stream.material.opacity = 0.45 + Math.abs(Math.sin(now * 0.004)) * 0.25;
     splash.scale.setScalar(0.85 + Math.abs(Math.sin(now * 0.005)) * 0.35);

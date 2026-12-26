@@ -383,9 +383,10 @@ html[data-lang="es"] .panel .dua p{font-family:var(--font-b);font-size:14.5px;li
 .hint{position:fixed;inset-inline:0;bottom:calc(56dvh + 22px);text-align:center;font-size:12px;color:#8fa79d;
   z-index:15;pointer-events:none;transition:opacity .4s;text-shadow:0 2px 8px #000}
 @media(min-width:900px){.hint{bottom:28px;inset-inline-start:24px;inset-inline-end:auto;text-align:start;width:320px}}
-.autoplay{position:fixed;z-index:45;top:78px;inset-inline-end:14px;font-size:12.5px;padding:8px 13px;border-radius:999px;
-  border:1px solid var(--line);color:var(--sand);background:rgba(8,19,15,.6);backdrop-filter:blur(8px)}
-.autoplay.on{border-color:var(--line2);color:var(--gold2);background:rgba(201,162,92,.14)}
+.autoplay{position:fixed;z-index:45;top:84px;inset-inline-end:16px;font-size:13px;font-weight:600;padding:9px 15px;border-radius:999px;
+  border:1px solid rgba(201,162,92,.55);color:#f6ecd6;background:rgba(8,19,15,.88);backdrop-filter:blur(10px);
+  box-shadow:0 10px 24px -12px rgba(0,0,0,.75);cursor:pointer}
+.autoplay.on{border-color:rgba(201,162,92,.85);color:#ffe9b8;background:rgba(8,19,15,.9)}
 @media(max-width:759px){.intro{align-items:end;padding-bottom:20px}.intro-card{width:100%}}
 
 [hidden]{display:none!important}
@@ -413,4 +414,18 @@ html[data-lang="es"] .panel .dua p{font-family:var(--font-b);font-size:14.5px;li
   html[dir="ltr"] .intro{justify-items:end;padding-inline-end:5vw;padding-inline-start:470px}
   html[dir="rtl"] .intro-card,html[dir="ltr"] .intro-card{max-width:420px;text-align:start}
   .intro-card h1{font-size:clamp(30px,3.6vw,44px)}
+}
+
+
+/* ===== هيدر فاتح على اللابتوب ===== */
+@media(min-width:900px){
+  body.v3d .topbar{background:linear-gradient(180deg,rgba(233,228,217,.97),rgba(233,228,217,.86) 76%,rgba(233,228,217,0));
+    border-bottom:1px solid rgba(18,42,34,.09)}
+  body.v3d .topbar .brand .bt b{color:#15332a}
+  body.v3d .topbar .brand .bt span{color:#6b7c73}
+  body.v3d .topbar .brand .mark{color:#a9832f}
+  body.v3d .topbar .icon-btn{color:#25473b;border-color:rgba(18,42,34,.22);background:rgba(255,255,255,.6)}
+  body.v3d .topbar .lang-btn{color:#25473b;border-color:rgba(18,42,34,.22);background:rgba(255,255,255,.6)}
+  body.v3d .topbar .lang-btn:hover{background:#fff;color:#15332a}
+  .vignette{background:radial-gradient(120% 90% at 50% 35%,transparent 55%,rgba(90,84,70,.18) 100%)}
 }

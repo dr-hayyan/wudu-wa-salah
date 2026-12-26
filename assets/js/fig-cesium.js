@@ -235,6 +235,36 @@ function build(root, opts) {
   }
   resetPose();
 
+  /* كفّان وقدمان بسيطان في آخر الذراعين والرجلين */
+  const _wp = k => bones[k].getWorldPosition(new THREE.Vector3());
+  function blobAt(bone, center, sx, sy, sz) {
+    const grp = new THREE.Group();
+    grp.quaternion.copy(bone.getWorldQuaternion(new THREE.Quaternion()).invert());
+    grp.position.copy(bone.worldToLocal(center.clone()));
+    const ws = new THREE.Vector3(); bone.getWorldScale(ws);
+    grp.scale.setScalar(1 / (ws.x || 1));
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 22, 16), skinMat);
+    m.scale.set(sx, sy, sz); m.castShadow = true; m.receiveShadow = true;
+    grp.add(m); bone.add(grp);
+    return m;
+  }
+  function limbTip(a, b, ext) {
+    const A = _wp(a), B = _wp(b);
+    const d = B.clone().sub(A);
+    if (d.lengthSq() < 1e-9) return B.clone();
+    return B.clone().add(d.normalize().multiplyScalar(ext));
+  }
+  for (const [sh, ua, fa] of [['shL', 'uaL', 'faL'], ['shR', 'uaR', 'faR']]) {
+    if (bones[sh] && bones[ua] && bones[fa]) {
+      blobAt(bones[fa], limbTip(ua, fa, 0.055), 0.050, 0.072, 0.033);
+    }
+  }
+  for (const [sn, ft, to] of [['snL', 'ftL', 'toL'], ['snR', 'ftR', 'toR']]) {
+    if (bones[ft] && bones[to]) {
+      blobAt(bones[to], limbTip(ft, to, 0.030), 0.052, 0.030, 0.080);
+    }
+  }
+
   return { root, bones, body, garments, headGrp, setGender, resetPose, bodyWorld, invBody };
 }
 
