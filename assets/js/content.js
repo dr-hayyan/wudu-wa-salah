@@ -48,7 +48,7 @@ const CONTENT = {
       female: 'امرأة',
       choosePrayer: 'أي صلاة تريد أن تتعلّم؟',
       prayerNote: 'عدد الركعات',
-      audioPending: 'التعليق الصوتي لهذه الخطوة قيد التسجيل.', audioNote: 'تعليق صوتي بشري لكل خطوة، بلا موسيقى.',
+      audioPending: 'التعليق الصوتي لهذه الخطوة قيد التسجيل.', audioNote: 'تعليق صوتي بشري لكل خطوة، بلا موسيقى.', kicker3d: 'مشهد ثلاثي الأبعاد', hero3d: 'مجسّم على سجادة تلفّه بيدك ٣٦٠ درجة، خطوة بخطوة، مع تعليق صوتي لكل خطوة.', hintRotate: 'اسحب لتدوير المشهد، وإبعد بإصبعين للتقريب.', autoRotate: 'لفّ تلقائي', finish: 'أتممت',
       loading: 'جارٍ التحميل…'
     },
     wudu: {
@@ -296,7 +296,7 @@ const CONTENT = {
       female: 'Mujer',
       choosePrayer: '¿Qué oración quieres aprender?',
       prayerNote: 'Número de rak\'as',
-      audioPending: 'La narración de este paso se está grabando.', audioNote: 'Narración humana en cada paso, sin música.',
+      audioPending: 'La narración de este paso se está grabando.', audioNote: 'Narración humana en cada paso, sin música.', kicker3d: 'Escena en 3D', hero3d: 'Una figura sobre la alfombra que giras con los dedos 360 grados, paso a paso, con voz en cada paso.', hintRotate: 'Arrastra para girar, pellizca para acercar.', autoRotate: 'Giro automático', finish: 'Terminar',
       loading: 'Cargando…'
     },
     wudu: {
@@ -524,4 +524,6 @@ function buildSalahSequence(rakaat) {
   return seq;
 }
 
+window.CONTENT = CONTENT;
+window.buildSalahSequence = buildSalahSequence;
 if (typeof module !== 'undefined') module.exports = { CONTENT, buildSalahSequence };

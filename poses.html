@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>poses debug</title>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+<style>html,body{margin:0;background:#0a1512;overflow:hidden}canvas{display:block}</style>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { buildFigure } from './assets/js/figure.js';
+import { POSES, applyPose } from './assets/js/poses.js';
+
+const Q = new URLSearchParams(location.search);
+const only = Q.get('only');
+const names = only ? only.split(',') : Object.keys(POSES);
+const cols = only ? names.length : 6;
+const rows = Math.ceil(names.length / cols);
+const az = parseFloat(Q.get('az') || '0.30');
+const alongZ = Q.get('layout') === 'z';
+
+const W = only ? Math.round(560 * cols) : 1800;
+
+const H = only ? 620 : 1340;
+const worldH = only ? 2.3 : rows * 2.15;
+const ppu = H / worldH;
+const worldW = W / ppu;
+const CW = worldW / cols;
+const CH = only ? 2.3 : 2.15;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a1512);
+
+const centerY = only ? 0.98 : -(rows - 1) * CH / 2 + 0.02;
+const cam = new THREE.OrthographicCamera(-worldW / 2, worldW / 2, worldH / 2, -worldH / 2, 0.1, 200);
+cam.position.set(Math.sin(az) * 30, centerY + 0.35, Math.cos(az) * 30);
+cam.lookAt(0, centerY, 0);
+
+scene.add(new THREE.HemisphereLight(0xdceee4, 0x0d1a15, 1.0));
+const d = new THREE.DirectionalLight(0xfff1d9, 2.4);
+d.position.set(4, 8, 6);
+scene.add(d);
+const d2 = new THREE.DirectionalLight(0x9fd8c4, 0.7);
+d2.position.set(-5, 3, -4);
+scene.add(d2);
+
+function label(text) {
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 64;
+  const x = cv.getContext('2d');
+  x.fillStyle = '#c9a25c'; x.font = 'bold 40px monospace'; x.textAlign = 'center';
+  x.fillText(text, 128, 46);
+  const t = new THREE.CanvasTexture(cv);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true }));
+  s.scale.set(0.7, 0.175, 1);
+  return s;
+}
+
+scene.add(new THREE.GridHelper(40, 80, 0x24443a, 0x16281f));
+
+names.forEach((n, i) => {
+  const col = i % cols, row = Math.floor(i / cols);
+  const x = alongZ ? 0 : (col - (cols - 1) / 2) * CW;
+  const z = alongZ ? (col - (cols - 1) / 2) * CW : 0;
+  const y = -row * CH;
+  const f = buildFigure(i % 3 === 1 ? 'female' : 'male');
+  applyPose(f.joints, POSES[n]);
+  const holder = new THREE.Group();
+  holder.position.set(x, y, z);
+  holder.add(f.group);
+  scene.add(holder);
+  const lb = label(n);
+  lb.position.set(x, y - 0.16, z);
+  scene.add(lb);
+});
+
+renderer.render(scene, cam);
+</script>
+</body>
+</html>
