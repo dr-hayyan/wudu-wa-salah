@@ -255,6 +255,7 @@ addEventListener('resize', () => resize(false));
 const $ = (id) => document.getElementById(id);
 const intro = $('intro'), panel = $('panel'), setup = $('setup');
 const player = $('player');
+window.__wsAudio = player;
 
 const POSEMAP = {
   niyyah: 'wStand', hands: 'wHands', mouth: 'wMouth', nose: 'wNose', face: 'wFace',
@@ -297,7 +298,7 @@ function render() {
   document.documentElement.dir = t.dir;
   document.documentElement.dataset.lang = state.lang;
   $('brandName').textContent = t.brand;
-  $('brandSub').textContent = t.ui.kicker3d || t.brandSub;
+  $('brandSub').textContent = t.brandSub;
   $('langLabel').textContent = t.switchLabel;
 
   $('iKicker').textContent = t.hero.kicker;

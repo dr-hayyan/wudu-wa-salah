@@ -65,7 +65,7 @@ export const POSES = {
     shoulderR: [-0.34, 0, 0.10], elbowR: [-1.00, 0, 0.06],
     thighL: [-0.30, 0, 0.05], shinL: [1.90, 0, 0],
     thighR: [-0.30, 0, -0.05], shinR: [1.90, 0, 0],
-    skirt: [-0.55, 0, 0]
+    skirt: [-0.22, 0, 0]
   }),
   /* التشهّد */
   tashahhud: P({
@@ -75,7 +75,7 @@ export const POSES = {
     shoulderR: [-0.46, 0, 0.16], elbowR: [-1.30, 0, 0.10],
     thighL: [-0.30, 0, 0.05], shinL: [1.90, 0, 0],
     thighR: [-0.30, 0, -0.05], shinR: [1.90, 0, 0],
-    skirt: [-0.55, 0, 0]
+    skirt: [-0.22, 0, 0]
   }),
   /* التسليم */
   salam: P({
@@ -85,7 +85,7 @@ export const POSES = {
     shoulderR: [-0.46, 0, 0.16], elbowR: [-1.30, 0, 0.10],
     thighL: [-0.30, 0, 0.05], shinL: [1.90, 0, 0],
     thighR: [-0.30, 0, -0.05], shinR: [1.90, 0, 0],
-    skirt: [-0.55, 0, 0]
+    skirt: [-0.22, 0, 0]
   }),
 
   /* ================= الوضوء ================= */
@@ -102,8 +102,8 @@ export const POSES = {
   wHands: P({
     rootY: 0, hips: [0.02, 0, 0],
     spine: [0.12, 0, 0], chest: [0.04, 0, 0], neck: [0.04, 0, 0], head: [0.14, 0, 0],
-    shoulderL: [-0.38, 0, -0.18], elbowL: [-1.30, 0, -0.20],
-    shoulderR: [-0.38, 0, 0.18], elbowR: [-1.30, 0, 0.20],
+    shoulderL: [-0.62, 0, -0.20], elbowL: [-0.92, 0, -0.16],
+    shoulderR: [-0.62, 0, 0.20], elbowR: [-0.92, 0, 0.16],
     thighL: [0, 0, 0.02], shinL: [0, 0, 0],
     thighR: [0, 0, -0.02], shinR: [0, 0, 0],
     skirt: [0, 0, 0]
