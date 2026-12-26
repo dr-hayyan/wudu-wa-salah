@@ -319,7 +319,7 @@ function render() {
   $('hint').textContent = t.ui.hintRotate || '';
 
   const onHome = state.route === 'home';
-  const hasPanel = !onHome;
+  const hasPanel = true;
   if (document.body.classList.contains('has-panel') !== hasPanel) {
     document.body.classList.toggle('has-panel', hasPanel);
     requestAnimationFrame(() => resize(true));
@@ -419,7 +419,7 @@ addEventListener('keydown', (e) => {
 /* المشهد يأخذ المساحة الحرة فوق اللوحة بالضبط */
 function syncStage() {
   if (innerWidth >= 900) { document.documentElement.style.setProperty('--stage-bottom', '0px'); resize(true); return; }
-  const el = state.route === 'setup' ? setup : (state.route === 'home' ? null : panel);
+  const el = state.route === 'home' ? intro.querySelector('.intro-card') : (state.route === 'setup' ? setup : panel);
   const h = el ? Math.round(el.getBoundingClientRect().height) + 14 : 0;
   document.documentElement.style.setProperty('--stage-bottom', h + 'px');
   resize(true);

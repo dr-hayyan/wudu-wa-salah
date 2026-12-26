@@ -315,7 +315,8 @@ body.v3d .topbar{background:linear-gradient(180deg,rgba(5,12,10,.85),transparent
 .icon-btn.off{opacity:.45}
 .icon-btn.off #soundWaves{display:none}
 
-.intro{position:fixed;inset:0;display:grid;place-items:center;padding:76px 18px 24px;z-index:20}
+.intro{position:fixed;inset:0;display:grid;place-items:center;padding:76px 18px 24px;z-index:20;pointer-events:none}
+.intro-card{pointer-events:auto}
 .intro-card{max-width:560px;text-align:center;padding:26px 22px 24px;border-radius:26px;
   background:linear-gradient(170deg,rgba(9,22,18,.86),rgba(9,22,18,.62));
   border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -378,3 +379,12 @@ html[data-lang="es"] .panel .dua p{font-family:var(--font-b);font-size:14.5px;li
 @media(max-width:759px){.intro{align-items:end;padding-bottom:20px}.intro-card{width:100%}}
 
 [hidden]{display:none!important}
+
+/* شاشة البداية على اللابتوب: البطاقة على الجانب والمجسّم في المساحة الحرة */
+@media(min-width:900px){
+  .intro{align-items:center;justify-items:start;padding-inline-start:34px}
+  .intro-card{max-width:470px;text-align:start}
+  .intro-card .intro-actions{grid-template-columns:1fr 1fr}
+  .hint{display:none}
+}
+@media(max-width:899px){.hint{display:none}}
