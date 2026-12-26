@@ -71,8 +71,10 @@ rim.position.set(-3, 2.4, -3);
 scene.add(rim);
 
 /* الأرضية */
+scene.background = new THREE.Color(0xe8e3d8);
+scene.fog = new THREE.Fog(0xe8e3d8, 9, 26);
 const floor = new THREE.Mesh(
-  new THREE.CircleGeometry(14, 64),
+  new THREE.CircleGeometry(26, 64),
   new THREE.MeshStandardMaterial({ color: 0xd9d2c1, roughness: 1, metalness: 0 })
 );
 floor.rotation.x = -Math.PI / 2;
@@ -177,19 +179,30 @@ let wantPose = 'qiyam';
 function clonePose(p) {
   const o = { aim: {}, drop: p.drop || 0, tweak: p.tweak || {} };
   for (const k in p.aim) o.aim[k] = p.aim[k].clone();
+  if (p.handL) o.handL = p.handL.clone();
+  if (p.handR) o.handR = p.handR.clone();
   return o;
 }
 function applyCur() {
   if (!FIG.ready || !FIG.poser) return;
-  FIG.poser({ aim: CUR.aim, drop: CUR.drop, tweak: CUR.tweak });
+  FIG.poser({ aim: CUR.aim, drop: CUR.drop, tweak: CUR.tweak, handL: CUR.handL, handR: CUR.handR });
+}
+const LOW_POSES = { sujud: 1, jalsa: 1, tashahhud: 1, ruku: 1 };
+function cameraFor(key) {
+  const low = LOW_POSES[key];
+  controls.target.set(0, low ? 0.45 : 0.88, 0);
+  camera.position.set(low ? 2.35 : 1.62, low ? 1.05 : 1.95, low ? 2.65 : 3.75);
+  camera.lookAt(controls.target);
+  controls.update();
 }
 function setPose(name) {
   wantPose = name;
   const key = PMAP[name] || 'qiyam';
   const target = POSES6[key] || POSES6.qiyam;
+  if (window.__camFor) cameraFor(key);
   if (!FIG.ready) { pendingPose = key; return; }
-  if (window.__instantPose) { const c = clonePose(target); CUR.aim = c.aim; CUR.drop = c.drop; CUR.tweak = c.tweak; applyCur(); syncHead(); return; }
-  poseFrom = { aim: {}, drop: CUR.drop, tweak: CUR.tweak };
+  if (window.__instantPose) { const c = clonePose(target); CUR.aim = c.aim; CUR.drop = c.drop; CUR.tweak = c.tweak; CUR.handL = c.handL; CUR.handR = c.handR; applyCur(); syncHead(); return; }
+  poseFrom = { aim: {}, drop: CUR.drop, tweak: CUR.tweak, handL: CUR.handL ? CUR.handL.clone() : null, handR: CUR.handR ? CUR.handR.clone() : null };
   for (const k in CUR.aim) poseFrom.aim[k] = CUR.aim[k].clone();
   poseTo = clonePose(target);
   poseT = 0;
@@ -205,6 +218,10 @@ function stepPose(dt) {
   for (const k in poseTo.aim) {
     const a = poseFrom.aim[k] || poseTo.aim[k];
     CUR.aim[k] = a.clone().lerp(poseTo.aim[k], e).normalize();
+  }
+  for (const side of ['handL', 'handR']) {
+    if (poseTo[side]) CUR[side] = (poseFrom[side] || poseTo[side]).clone().lerp(poseTo[side], e);
+    else CUR[side] = null;
   }
   CUR.drop = poseFrom.drop + (poseTo.drop - poseFrom.drop) * e;
   CUR.tweak = e < 0.5 ? poseFrom.tweak : poseTo.tweak;
@@ -229,7 +246,7 @@ loadFigure({ url: './assets/models/cesium-man.glb', gender: state.gender }).then
   FIG.ready = true;
   const first = POSES6[pendingPose] || POSES6.qiyam;
   const c = clonePose(first);
-  CUR.aim = c.aim; CUR.drop = c.drop; CUR.tweak = c.tweak;
+  CUR.aim = c.aim; CUR.drop = c.drop; CUR.tweak = c.tweak; CUR.handL = c.handL; CUR.handR = c.handR;
   applyCur();
   framePose(true);
 }).catch(e => { console.error('figure', e); document.title = 'ERR ' + (e && e.message ? e.message : e); });
@@ -475,6 +492,7 @@ if (window.ResizeObserver) {
 /* البداية */
 const qs = new URLSearchParams(location.search);
 window.__instantPose = qs.get('instant') === '1';
+window.__camFor = true;
 if (qs.get('audit')) {
   setTimeout(() => {
     try { document.getElementById('btnListen').click(); } catch (e) {}

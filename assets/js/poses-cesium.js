@@ -88,3 +88,16 @@ POSES6.wFeet = cp(POSES5.ruku);
 POSES6.wFeet.drop = 0;
 POSES6.wFeet.aim.faL = V(0.06, -0.95, 0.30); POSES6.wFeet.aim.faR = V(-0.06, -0.95, 0.30);
 POSES6.wFeet.aim.handL = V(0.05, -0.97, 0.24); POSES6.wFeet.aim.handR = V(-0.05, -0.97, 0.24);
+
+/* ===== أوضاع الوضوء: الكفّ في نقطة عالمية محددة (IK) ===== */
+const H = (x, y, z) => V(x, y, z);
+function hands(o, L, R) { if (L) o.handL = H(L[0], L[1], L[2]); if (R) o.handR = H(R[0], R[1], R[2]); return o; }
+const W = () => cp(base);
+hands(POSES6.wHands = W(), [0.07, 1.12, 0.30], [-0.07, 1.12, 0.30]);
+hands(POSES6.wMouth = W(), [0.11, 1.05, 0.20], [-0.02, 1.36, 0.19]);
+hands(POSES6.wNose = W(), [0.11, 1.05, 0.20], [-0.01, 1.40, 0.19]);
+hands(POSES6.wFace = W(), [0.10, 1.42, 0.16], [-0.10, 1.42, 0.16]);
+hands(POSES6.wArm = W(), [-0.03, 1.10, 0.34], [-0.26, 1.02, 0.30]);
+hands(POSES6.wHead = W(), [0.10, 1.05, 0.22], [0.0, 1.52, 0.10]);
+hands(POSES6.wEars = W(), [0.14, 1.42, 0.02], [-0.14, 1.42, 0.02]);
+hands(POSES6.wDua = W(), [0.13, 1.16, 0.30], [-0.13, 1.16, 0.30]);

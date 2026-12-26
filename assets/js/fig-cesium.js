@@ -265,6 +265,18 @@ export function makePoser(fig) {
     const iq = b.getWorldQuaternion(new THREE.Quaternion()).invert();
     AX[k] = dir.applyQuaternion(iq).normalize();
   }
+  /* العظام الطرفية (الساعد مثلًا) لا ابن لها: محورها = امتداد محور الأب في إطارها */
+  for (const k of ORDER) {
+    if (AX[k]) continue;
+    const b = bones[k]; if (!b) continue;
+    const pk = Object.keys(CHAIN).find(k2 => CHAIN[k2] === k);
+    if (!pk || !bones[pk]) continue;
+    const bp0 = new THREE.Vector3(), pp0 = new THREE.Vector3();
+    b.getWorldPosition(bp0); bones[pk].getWorldPosition(pp0);
+    const d2 = bp0.sub(pp0).normalize();
+    const iq2 = b.getWorldQuaternion(new THREE.Quaternion()).invert();
+    AX[k] = d2.applyQuaternion(iq2).normalize();
+  }
   /* العظام الطرفية (الساعد مثلًا) لا ابن لها: نأخذ محورها من أبعد رأس يتبعها في الشبكة */
   for (const k of ORDER) {
     if (AX[k]) continue;
@@ -297,6 +309,34 @@ export function makePoser(fig) {
     root.updateMatrixWorld(true);
   }
 
+  /* IK بسيط ذراعين: نضع الكف في نقطة عالمية محددة (لأوضاع الوضوء) */
+  function ikArm(side, target) {
+    const sh = bones['sh' + side], ua = bones['ua' + side], fa = bones['fa' + side];
+    if (!sh || !ua || !fa) return;
+    root.updateMatrixWorld(true);
+    const S = sh.getWorldPosition(new THREE.Vector3());
+    const E = ua.getWorldPosition(new THREE.Vector3());
+    const H = fa.getWorldPosition(new THREE.Vector3());
+    const L1 = S.distanceTo(E), L2 = E.distanceTo(H);
+    const tgt = target.clone();
+    let D = S.distanceTo(tgt);
+    const lo = Math.abs(L1 - L2) + 1e-3, hi = L1 + L2 - 1e-3;
+    if (D > hi) { tgt.sub(S).setLength(hi).add(S); D = hi; }
+    if (D < lo) { tgt.sub(S).setLength(lo).add(S); D = lo; }
+    const dir = tgt.clone().sub(S).normalize();
+    const a = (L1 * L1 - L2 * L2 + D * D) / (2 * D);
+    const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+    const sgn = side === 'L' ? 1 : -1;
+    const pole = new THREE.Vector3(sgn * 0.55, -1, -0.35).normalize();
+    const perp = pole.clone().addScaledVector(dir, -pole.dot(dir)).normalize();
+    const elbow = S.clone().addScaledVector(dir, a).addScaledVector(perp, h);
+    aim('sh' + side, elbow.clone().sub(S));
+    aim('ua' + side, tgt.clone().sub(elbow));
+    const fd = tgt.clone().sub(elbow).normalize();
+    aim('fa' + side, fd);
+    root.updateMatrixWorld(true);
+  }
+
   const _bv = new THREE.Vector3();
   function minSkinnedY() {
     const b = fig.body, geo = b.geometry, pos = geo.attributes.position;
@@ -314,6 +354,8 @@ export function makePoser(fig) {
   return function applyPose(pose) {
     fig.resetPose();
     for (const k of ORDER) { const t = pose.aim && pose.aim[k]; if (t) aim(k, t); }
+    if (pose.handL) ikArm('L', pose.handL);
+    if (pose.handR) ikArm('R', pose.handR);
     if (pose.tweak) {
       for (const k in pose.tweak) {
         const b = bones[k]; if (!b) continue;

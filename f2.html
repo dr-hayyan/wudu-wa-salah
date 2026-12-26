@@ -97,9 +97,5 @@ loadFigure({ url: './assets/models/cesium-man.glb', gender: SEX === 'f' ? 'femal
   camera.lookAt(bc.x, bc.y - 0.02, bc.z);
   camera.updateProjectionMatrix();
   renderer.render(scene, camera);
-  document.title = 'OK ' + POSE + ' hips' + hips.y.toFixed(2) + ' head' + head.y.toFixed(2) + ' knee' + knee.y.toFixed(2) + ' hand' + hand.y.toFixed(2) + ' z' + hand.z.toFixed(2);
-  renderer.render(scene, camera);
-dbg.textContent += '\nLOG ' + LOG.join(',');
-}).catch(e => { LOG.push('catch ' + e.message); dbg.textContent = LOG.join(' | '); document.title = 'ERR ' + e.message; });
-</script>
-</body></html>
+  try{window.__AX=Object.keys(applyPose._ax).join(',')}catch(e){window.__AX='ERR'+e.message}
+  document.title = 'AX[' + window.__AX + '] OK ' + POSE + ' hips' + hips.y.toFixed(2) + ' head' + head.y.toFixed(2) + ' knee' + knee.y.toFixed(2) + ' hand' + hand.y.toFixed(2) + ' z' + hand.z.toFixed(2);

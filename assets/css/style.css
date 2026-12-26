@@ -303,18 +303,22 @@ body.v3d{overflow:hidden;height:100dvh;background:radial-gradient(120% 100% at 2
 body.has-panel #stage{bottom:var(--stage-bottom,min(54dvh,440px))}
 @media(min-width:900px){
   body.has-panel #stage{bottom:0}
-  /* بطاقة البداية تجلس فوق المشهد لا فوق الشريط الجانبي */
-  html[dir="rtl"] .intro{right:472px;left:0;align-items:end;justify-items:start;padding:0 0 26px 26px}
-  html[dir="ltr"] .intro{left:472px;right:0;align-items:end;justify-items:end;padding:0 26px 26px 0}
+  html[dir="rtl"] body.has-panel #stage{right:0;left:0}
+  html[dir="ltr"] body.has-panel #stage{left:0;right:0}
+  /* بطاقة البداية داخل المشهد، في الجهة المقابلة للوحة */
+  html[dir="rtl"] .intro{right:0;left:0;align-items:center;justify-items:start;padding:0 0 0 4vw}
+  html[dir="ltr"] .intro{left:0;right:0;align-items:center;justify-items:end;padding:0 4vw 0 0}
   html[dir="rtl"] .intro-card,html[dir="ltr"] .intro-card{max-width:420px;text-align:start;padding:20px 20px 18px}
   .intro-card h1{font-size:clamp(28px,3.4vw,40px)}
+  html[dir="rtl"] .intro{padding-inline-start:470px}
+  html[dir="ltr"] .intro{padding-inline-end:470px}
   .panel{box-shadow:-24px 0 60px -40px #000,0 30px 70px -40px #000}
-  html[dir="rtl"] body.has-panel #stage{right:472px;left:0}
-  html[dir="ltr"] body.has-panel #stage{left:472px;right:0}
+  html[dir="rtl"] body.has-panel #stage{right:0;left:0}
+  html[dir="ltr"] body.has-panel #stage{left:0;right:0}
 }
 .vignette{position:fixed;inset:0;pointer-events:none;
   background:radial-gradient(120% 90% at 50% 35%,transparent 40%,rgba(4,10,8,.55) 100%)}
-body.v3d .topbar{background:linear-gradient(180deg,rgba(5,12,10,.85),transparent);position:fixed;inset-inline:0;top:0}
+body.v3d .topbar{background:linear-gradient(180deg,rgba(6,16,13,.95),rgba(6,16,13,.72) 78%,rgba(6,16,13,0));position:fixed;inset-inline:0;top:0}
 .icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);
   color:var(--sand);background:rgba(201,162,92,.08)}
 .icon-btn svg{width:19px;height:19px}
@@ -327,7 +331,7 @@ body.v3d .topbar{background:linear-gradient(180deg,rgba(5,12,10,.85),transparent
   background:linear-gradient(170deg,rgba(9,22,18,.86),rgba(9,22,18,.62));
   border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   box-shadow:0 40px 90px -50px #000}
-.intro-card h1{font-family:var(--font-d);font-size:clamp(34px,10vw,56px);line-height:1.15;margin:6px 0 10px;
+.intro-card h1{font-family:var(--font-d);font-size:clamp(26px,9vw,56px);white-space:nowrap;line-height:1.15;margin:6px 0 10px;
   background:linear-gradient(180deg,#fff9ec,#e8cd93 60%,#c9a25c);-webkit-background-clip:text;background-clip:text;color:transparent}
 .intro-card p{color:#cfdcd4;font-size:clamp(14px,3.9vw,16.5px);line-height:1.9;margin:0 auto 6px;max-width:44ch}
 .intro-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 12px}
@@ -394,3 +398,19 @@ html[data-lang="es"] .panel .dua p{font-family:var(--font-b);font-size:14.5px;li
   .hint{display:none}
 }
 @media(max-width:899px){.hint{display:none}}
+
+/* شاشات صغيرة جدًا: الهيدر في سطر واحد */
+@media(max-width:400px){
+  .topbar .bt b{font-size:14.5px;white-space:nowrap}
+  .topbar .bt span{font-size:10px}
+  .brand svg{width:22px;height:22px}
+}
+
+/* ===== ترتيب سطح المكتب: لوحة عائمة على جانب، وبطاقة البداية في الجهة المقابلة ===== */
+@media(min-width:900px){
+  body.v3d .topbar{padding:14px 22px}
+  html[dir="rtl"] .intro{justify-items:start;padding-inline-start:5vw;padding-inline-end:470px}
+  html[dir="ltr"] .intro{justify-items:end;padding-inline-end:5vw;padding-inline-start:470px}
+  html[dir="rtl"] .intro-card,html[dir="ltr"] .intro-card{max-width:420px;text-align:start}
+  .intro-card h1{font-size:clamp(30px,3.6vw,44px)}
+}
