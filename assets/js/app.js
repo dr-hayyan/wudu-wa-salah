@@ -140,8 +140,10 @@
 
       <div class="home-foot">
         <div class="mini-notes">
-          <div class="mini">${icon('i-sound')}<span>${t.hero.kicker} — ${t.choose.wudu.desc}</span></div>
+          <div class="mini">${icon('i-check')}<span>${t.sources.lead}</span></div>
+          <div class="mini">${icon('i-sound')}<span>${t.ui.audioNote}</span></div>
           <div class="mini">${icon('i-info')}<span>${t.sources.warn}</span></div>
+          <div class="mini">${icon('i-lock')}<span>${t.sources.privacy}</span></div>
         </div>
       </div>`;
   }
@@ -179,7 +181,7 @@
         <div class="player">
           <div class="stage-col">
             <div class="stage" id="stage">
-              <img id="stageImg" src="assets/img/wudu.webp" alt="">
+              <img id="stageImg" src="assets/img/wudu.webp" alt="" style="transform:scale(${s.zoom || 1});transition:transform .6s cubic-bezier(.2,.8,.2,1)">
               <div class="veil"></div>
               <span class="badge">${t.ui.stepOf(i + 1, steps.length)}</span>
               ${rep ? `<span class="rakbadge">${rep}×</span>` : ''}
@@ -425,6 +427,8 @@
 
   /* ---------- البدء ---------- */
   load();
+  const qLang = (location.search.match(/[?&]lang=(ar|es)/) || [])[1];
+  if (qLang) state.lang = qLang;
   if (location.hash && location.hash.length > 2) fromHash();
   if (state.done) state.done = false;
   fetch('assets/audio/manifest.json')
