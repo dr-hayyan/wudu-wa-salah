@@ -48,7 +48,7 @@ const CONTENT = {
       female: 'امرأة',
       choosePrayer: 'أي صلاة تريد أن تتعلّم؟',
       prayerNote: 'عدد الركعات',
-      audioPending: 'التعليق الصوتي لهذه الخطوة قيد التسجيل.', audioNote: 'تعليق صوتي بشري لكل خطوة، بلا موسيقى.', kicker3d: 'مشهد ثلاثي الأبعاد', hero3d: 'مجسّم على سجادة تلفّه بيدك ٣٦٠ درجة، خطوة بخطوة، مع تعليق صوتي لكل خطوة.', hintRotate: 'اسحب لتدوير المشهد، وإبعد بإصبعين للتقريب.', autoRotate: 'لفّ تلقائي', finish: 'أتممت',
+      audioPending: 'التعليق الصوتي لهذه الخطوة غير متاح بعد.', audioNote: 'تعليق صوتي على كل خطوة، بدون موسيقى.', kicker3d: 'مشهد ثلاثي الأبعاد', hero3d: 'مجسّم على سجادة تلفّه بيدك ٣٦٠ درجة، خطوة بخطوة، مع تعليق صوتي لكل خطوة.', hintRotate: 'اسحب لتدوير المشهد، وإبعد بإصبعين للتقريب.', autoRotate: 'لفّ تلقائي', finish: 'أتممت',
       loading: 'جارٍ التحميل…'
     },
     wudu: {
@@ -56,7 +56,37 @@ const CONTENT = {
       lead: 'الوضوء شرط لصحة الصلاة. وهذه صفته الكاملة كما ثبتت في السنّة، ووضوء الرجل والمرأة واحد.',
       steps: [
         {
-          id: 'wudu-01', zoom: 1.0,
+          id: 'prep-01', zoom: 1.0, section: 'prep',
+          title: 'الاستنجاء: تعريفه وحكمه',
+          text: 'الاستنجاء هو إزالة ما خرج من السبيلين من بول أو غائط بالماء، حتى تزول النجاسة وأثرها. وهو واجب عند خروج البول أو الغائط، ولا يجب من الريح وحدها. ومحلّه ما وصلته النجاسة من الظاهر، لا داخل البدن.',
+          fig: 'niyyah'
+        },
+        {
+          id: 'prep-02', zoom: 1.0, section: 'prep',
+          title: 'صفة الاستنجاء بالماء',
+          text: 'تستعمل يدك اليسرى وحدها في التنظيف، ولا تستعمل اليمنى. تصبّ الماء بيمينك على المحل، وتغسل باليسرى حتى تنقي، ثم تغسل يدك بعده. ولا تسرف في الماء؛ فقد كان النبي صلى الله عليه وسلم يتوضأ بالمُدّ، وهو ما تملأ به كفّاك.',
+          fig: 'hands'
+        },
+        {
+          id: 'prep-03', zoom: 1.0, section: 'prep',
+          title: 'الاستجمار: الأحجار والمناديل',
+          text: 'الاستجمار هو التنظيف بالأحجار أو المناديل أو ما يقوم مقامها. وشروطه: أن يكون طاهرًا مباحًا منقّيًا، وألا يكون عظمًا ولا روثًا ولا طعامًا، وأن تكون ثلاث مسحات فأكثر، ويُستحبّ أن يوتِر. قال النبي صلى الله عليه وسلم: ومن استجمر فليوتر. ونهى أن يُستنجى بأقلّ من ثلاثة أحجار.',
+          fig: 'hands'
+        },
+        {
+          id: 'prep-04', zoom: 1.0, section: 'prep',
+          title: 'الماء أم الأحجار؟',
+          text: 'الماء أفضل من الأحجار والمناديل، لأنه يزيل النجاسة وأثرها. ويجزئ الاستجمار وحده إذا أنقى المكان، ولا خلاف بين الصحابة في جوازه. والأكمل أن تجمع بينهما: تبدأ بالمناديل ثم تغسل بالماء، وهذا أطهر وأطيب.',
+          fig: 'hands'
+        },
+        {
+          id: 'prep-05', zoom: 1.0, section: 'prep',
+          title: 'آداب الخلاء والاستنجاء',
+          text: 'ادخل بالرجل اليسرى وقل: اللهم إني أعوذ بك من الخبث والخبائث. واخرج بالرجل اليمنى وقل: غفرانك. ولا تستعمل يمينك في التنظيف، ولا تتكلم ولا تذكر الله في الخلاء، ولا تتعجّل حتى تنقي المكان.',
+          fig: 'niyyah'
+        },
+        {
+          id: 'wudu-01', zoom: 1.0, section: 'wudu',
           title: 'النيّة والتسمية',
           text: 'انوِ الطهارة بقلبك، ولا يُشرع التلفّظ بالنيّة. ثم قل: بسم الله.',
           fig: 'niyyah',
@@ -229,7 +259,7 @@ const CONTENT = {
       female: 'Mujer',
       choosePrayer: '¿Qué oración quieres aprender?',
       prayerNote: 'Número de rak\'as',
-      audioPending: 'La narración de este paso se está grabando.', audioNote: 'Narración humana en cada paso, sin música.', kicker3d: 'Escena en 3D', hero3d: 'Una figura sobre la alfombra que giras con los dedos 360 grados, paso a paso, con voz en cada paso.', hintRotate: 'Arrastra para girar, pellizca para acercar.', autoRotate: 'Giro automático', finish: 'Terminar',
+      audioPending: 'La narración de este paso aún no está disponible.', audioNote: 'Narración en cada paso, sin música.', kicker3d: 'Escena en 3D', hero3d: 'Una figura sobre la alfombra que giras con los dedos 360 grados, paso a paso, con voz en cada paso.', hintRotate: 'Arrastra para girar, pellizca para acercar.', autoRotate: 'Giro automático', finish: 'Terminar',
       loading: 'Cargando…'
     },
     wudu: {
@@ -237,7 +267,37 @@ const CONTENT = {
       lead: 'El wudu es condición para que la oración sea válida. Esta es su forma completa tal como se transmitió en la Sunna, y es igual para el hombre y la mujer.',
       steps: [
         {
-          id: 'wudu-01',
+          id: 'prep-01', section: 'prep',
+          title: 'El istinyá: definición y norma',
+          text: 'El istinyá es limpiar con agua lo que sale de los dos orificios, orina o heces, hasta que desaparezca la impureza y su rastro. Es obligatorio cuando sale orina o heces; el viento solo no lo exige. Se limpia la parte exterior que alcanzó la impureza, no el interior del cuerpo.',
+          fig: 'niyyah'
+        },
+        {
+          id: 'prep-02', section: 'prep',
+          title: 'Cómo se hace el istinyá con agua',
+          text: 'Usa solo la mano izquierda para limpiarte, nunca la derecha. Vierte el agua con la derecha sobre la zona y limpia con la izquierda hasta que quede limpia; después lava tu mano. No derroches agua: el Profeta, que la paz sea con él, hacía el wudu con un mudd, lo que cabe en las dos manos juntas.',
+          fig: 'hands'
+        },
+        {
+          id: 'prep-03', section: 'prep',
+          title: 'El istiymar: piedras y papel',
+          text: 'El istiymar es limpiarse con piedras, papel o algo que haga su función. Sus condiciones: que sea puro, lícito y limpiante; que no sea hueso, excremento ni comida; y que sean tres pasadas o más, y es preferible un número impar. El Profeta, que la paz sea con él, dijo: quien haga istiymar, que use un número impar; y prohibió limpiarse con menos de tres piedras.',
+          fig: 'hands'
+        },
+        {
+          id: 'prep-04', section: 'prep',
+          title: '¿Agua o piedras?',
+          text: 'El agua es mejor que las piedras o el papel, porque quita la impureza y su rastro. El istiymar solo basta si deja limpia la zona, y no hubo discrepancia entre los compañeros en que es válido. Lo más completo es juntar los dos: empiezas con el papel y luego lavas con agua; eso es más limpio y más puro.',
+          fig: 'hands'
+        },
+        {
+          id: 'prep-05', section: 'prep',
+          title: 'Buenas maneras en el baño',
+          text: 'Entra con el pie izquierdo y di: Al-lahumma inni a\'udhu bika min al-jubuzi wal-jabaiz. Sal con el pie derecho y di: Gufranak. No uses la mano derecha para limpiarte, no hables ni menciones a Allah en el baño, y no tengas prisa hasta dejar la zona limpia.',
+          fig: 'niyyah'
+        },
+        {
+          id: 'wudu-01', section: 'wudu',
           title: 'La intención y el nombre de Allah',
           text: 'Ten la intención en el corazón; no se pronuncia con la lengua. Luego di: Bismillah.',
           fig: 'niyyah',
