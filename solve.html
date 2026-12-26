@@ -1,0 +1,61 @@
+<!doctype html><html><body><pre id="o"></pre>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { POSES5, collectBones, applyHumanPose } from './assets/js/human.js';
+const o=document.getElementById('o');
+const AX=new THREE.Vector3(1,0,0);
+const STAND = { aim:{}, drop:0, tweak:{} };
+for(const k in POSES5.qiyam.aim) STAND.aim[k]=POSES5.qiyam.aim[k].clone();
+STAND.aim.faL=STAND.aim.handL=new THREE.Vector3(0.06,-0.99,0.10);
+STAND.aim.faR=STAND.aim.handR=new THREE.Vector3(-0.06,-0.99,0.10);
+const BEND = POSES5.ruku;
+
+/* أهداف: [x,y,z] لكل كف — قياسًا لطول 1.75 */
+const T = [
+ ['wStand', STAND, [0.22,0.95,0.02],[-0.22,0.95,0.02]],
+ ['wHands', STAND, [0.12,1.10,0.30],[-0.12,1.10,0.30]],
+ ['wMouth', STAND, [0.00,1.42,0.16],[-0.20,0.95,0.04]],
+ ['wNose',  STAND, [0.00,1.50,0.17],[-0.20,0.95,0.04]],
+ ['wFace',  STAND, [0.09,1.52,0.16],[-0.09,1.52,0.16]],
+ ['wArmR',  STAND, [0.02,1.12,0.60],[-0.05,1.25,0.22]],
+ ['wHead',  STAND, [0.07,1.68,0.02],[-0.07,1.68,0.02]],
+ ['wEars',  STAND, [0.14,1.50,0.02],[-0.14,1.50,0.02]],
+ ['wFeet',  BEND,  [0.10,0.12,0.20],[-0.20,0.60,0.10]],
+ ['wDua',   STAND, [0.14,1.20,0.34],[-0.14,1.20,0.34]]
+];
+
+new GLTFLoader().load('./assets/models/quat-base.glb', g=>{
+  const root=g.scene;
+  const box=new THREE.Box3().setFromObject(root); const size=box.getSize(new THREE.Vector3());
+  root.scale.setScalar(1.75/size.y);
+  const holder=new THREE.Group(); holder.rotation.y=Math.PI; holder.add(root);
+  const scene=new THREE.Scene(); scene.add(holder); holder.updateMatrixWorld(true);
+  const bones=collectBones(root);
+  const gp=b=>b.getWorldPosition(new THREE.Vector3());
+  const out={};
+  for(const [name,base,tl,tr] of T){
+    applyHumanPose(root,bones,base); root.updateMatrixWorld(true);
+    const res={};
+    for(const side of ['L','R']){
+      const ua=side==='L'?bones.uaL:bones.uaR, fa=side==='L'?bones.faL:bones.faR, hd=side==='L'?bones.handL:bones.handR;
+      const q0=ua.quaternion.clone(), q1=fa.quaternion.clone();
+      const t=new THREE.Vector3(...(side==='L'?tl:tr));
+      let best=null;
+      for(let a=-2.6;a<=0.81;a+=0.1) for(let b=-2.6;b<=0.81;b+=0.1){
+        ua.quaternion.copy(q0).multiply(new THREE.Quaternion().setFromAxisAngle(AX,a));
+        fa.quaternion.copy(q1).multiply(new THREE.Quaternion().setFromAxisAngle(AX,b));
+        root.updateMatrixWorld(true);
+        const p=gp(hd); const d=p.distanceTo(t);
+        if(!best||d<best.d) best={a:+a.toFixed(1),b:+b.toFixed(1),d:+d.toFixed(3),p:[+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2)]};
+      }
+      ua.quaternion.copy(q0); fa.quaternion.copy(q1);
+      res[side]=best;
+    }
+    out[name]=res;
+  }
+  o.textContent=JSON.stringify(out,null,1);
+  document.title='DONE';
+});
+</script></body></html>

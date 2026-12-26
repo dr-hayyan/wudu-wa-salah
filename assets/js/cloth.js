@@ -1,8 +1,8 @@
 /* الكسوة من جسم الموديل نفسه: نسخة مكبّرة على اتجاه النورمال، بنفس الإسناد العظمي */
 import * as THREE from 'three';
 
-const CLOTH = 0xefe6d4;
-const CLOTH2 = 0xd6c5a4;
+const CLOTH = 0xf3ece0;
+const CLOTH2 = 0x7f9aa6;
 const TRIM = 0xb9a37c;
 
 function clothMat(c) {
@@ -49,8 +49,8 @@ export function dressFromBody(skinnedMeshes, gender, mainMesh) {
       const h = (z - bb.min.z) / localH;              /* 0 قدم … 1 رأس */
       const n = domName[v];
       let off;
-      if (/thigh|shin|leg/.test(n)) off = 0.105 + (0.45 - h) * 0.09;
-      else if (/arm|shoulder/.test(n)) off = 0.036;
+      if (/thigh|shin|leg/.test(n)) off = 0.055 + (0.45 - h) * 0.05;
+      else if (/arm|shoulder/.test(n)) off = 0.030;
       else if (/hips|spine/.test(n)) off = 0.030;
       else off = 0.022;
       const d = off * m2l;
@@ -108,33 +108,35 @@ export function dressFromBody(skinnedMeshes, gender, mainMesh) {
 
     addPiece(keepBody, clothMat(CLOTH), 0.012);
 
-    if (src === (mainMesh || skinnedMeshes[0])) {
-      /* رأس/رقبة: حجاب أو طاقية */
+    if (src === (mainMesh || skinnedMeshes[0]) && keepHead.length) {
+      /* صندوق الرأس وحده (لا صندوق الجسم كله) */
+      const hb = new THREE.Box3();
+      const tmp = new THREE.Vector3();
+      const ph = geo.attributes.position;
+      for (const vi of keepHead) { tmp.fromBufferAttribute(ph, vi); hb.expandByPoint(tmp); }
+      const hz = hb.max.z - hb.min.z, hx = hb.max.x - hb.min.x;
       if (female) {
-        addPiece(keepHead, clothMat(CLOTH2), 0.030, (list, g, box) => {
-          /* فتحة الوجه: نحذف المثلثات المتجهة للأمام في منطقة الوجه */
-          const pp = g.attributes.position;
-          const out = [];
-          const frontX = box.max.x;
+        /* حجاب: كل الرأس والرقبة مع فتحة وجه أمامية */
+        addPiece(keepHead, clothMat(CLOTH2), 0.030, (list, g) => {
+          const pp = g.attributes.position, out = [];
           for (let i = 0; i < list.length; i += 3) {
             let cx = 0, cz = 0;
-            for (let j = 0; j < 3; j++) { cx += pp.getX(list[i + j]); cz += pp.getZ(list[i + j]); }
+            for (let k = 0; k < 3; k++) { cx += pp.getX(list[i + k]); cz += pp.getZ(list[i + k]); }
             cx /= 3; cz /= 3;
-            const inFace = cx > box.min.x + (frontX - box.min.x) * 0.42 &&
-              cz > box.min.z + (box.max.z - box.min.z) * 0.45 &&
-              cz < box.min.z + (box.max.z - box.min.z) * 0.80;
+            const inFace = cx > hb.min.x + hx * 0.30 &&
+              cz > hb.min.z + hz * 0.40 && cz < hb.min.z + hz * 0.74;
             if (!inFace) out.push(list[i], list[i + 1], list[i + 2]);
           }
           return out;
         });
       } else {
-        addPiece(keepHead, clothMat(CLOTH2), 0.026, (list, g, box) => {
-          const pp = g.attributes.position;
-          const out = [];
-          const zTop = box.min.z + (box.max.z - box.min.z) * 0.66;
+        /* طاقية: أعلى الرأس فقط */
+        addPiece(keepHead, clothMat(CLOTH2), 0.026, (list, g) => {
+          const pp = g.attributes.position, out = [];
+          const zTop = hb.min.z + hz * 0.74;
           for (let i = 0; i < list.length; i += 3) {
             let cz = 0;
-            for (let j = 0; j < 3; j++) cz += pp.getZ(list[i + j]);
+            for (let k = 0; k < 3; k++) cz += pp.getZ(list[i + k]);
             if (cz / 3 > zTop) out.push(list[i], list[i + 1], list[i + 2]);
           }
           return out;

@@ -1,0 +1,47 @@
+<!doctype html><html><head><style>body{margin:0;background:#0b1512;display:flex;flex-wrap:wrap;font:12px sans-serif;color:#8aa}
+figure{margin:0;width:20%;text-align:center}canvas{display:block;width:100%}</style></head><body>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { POSES5, collectBones, applyHumanPose } from './assets/js/human.js';
+import { dressFromBody } from './assets/js/cloth.js';
+const q=new URLSearchParams(location.search);
+const g=q.get('g')||'male';
+const only=q.get('only')?q.get('only').split(','):null;
+const LDR=new GLTFLoader();
+const load=()=>new Promise((res,rej)=>LDR.load('./assets/models/quat-base.glb',res,undefined,rej));
+(async()=>{
+  const names=only||Object.keys(POSES5);
+  for(const name of names){
+    const gl=await load();
+    const fig=document.createElement('figure');
+    const cv=document.createElement('canvas'); cv.width=360; cv.height=520;
+    const cap=document.createElement('figcaption'); cap.textContent=name;
+    fig.appendChild(cv); fig.appendChild(cap); document.body.appendChild(fig);
+    const src=gl.scene;
+    const root=src.clone(true);
+    root.traverse(o=>{ if(o.isSkinnedMesh){ const c=o.clone(); c.geometry=o.geometry; c.skeleton=o.skeleton; } });
+    const box=new THREE.Box3().setFromObject(root); const size=box.getSize(new THREE.Vector3());
+    root.scale.setScalar(1.75/size.y);
+    const holder=new THREE.Group(); holder.rotation.y=Math.PI; holder.add(root);
+    const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0b1512); scene.add(holder);
+    const r=new THREE.WebGLRenderer({canvas:cv,antialias:true}); r.setPixelRatio(1); r.setSize(360,520,false);
+    r.shadowMap.enabled=true; r.outputColorSpace=THREE.SRGBColorSpace;
+    const cam=new THREE.PerspectiveCamera(36,360/520,0.1,40);
+    const L=new THREE.DirectionalLight(0xfff3e0,2.1); L.position.set(2,4,3); L.castShadow=true; scene.add(L);
+    scene.add(new THREE.HemisphereLight(0xbfd8d0,0x2a2a20,1.1));
+    const fl=new THREE.Mesh(new THREE.CircleGeometry(2,32), new THREE.MeshStandardMaterial({color:0x1d2a26,roughness:1}));
+    fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; scene.add(fl);
+    const bones=collectBones(root);
+    const sk=[]; root.traverse(o=>{ if(o.isSkinnedMesh) sk.push(o); });
+    try{ dressFromBody(sk, g, sk[0]); }catch(e){ console.warn(e); }
+    applyHumanPose(root,bones,POSES5[name]);
+    holder.updateMatrixWorld(true);
+    const bb=new THREE.Box3().setFromObject(holder); const c2=bb.getCenter(new THREE.Vector3());
+    cam.position.set(c2.x+1.9,c2.y+0.5,c2.z+2.6); cam.lookAt(c2);
+    r.render(scene,cam);
+  }
+  document.title='DONE';
+})();
+</script></body></html>

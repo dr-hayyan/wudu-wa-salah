@@ -141,3 +141,25 @@ export function applyHumanPose(root, bones, pose) {
   pose._minY = box.min.y;
   if (!pose.drop && box.min.y < -0.005) root.position.y -= box.min.y;
 }
+
+/* أوضاع الوضوء: معايرة رقمية (solve.html) — دوران موضعي للعضد والساعد */
+const STAND = { aim: {}, drop: 0, tweak: {} };
+for (const k in POSES5.qiyam.aim) STAND.aim[k] = POSES5.qiyam.aim[k].clone();
+STAND.aim.faL = STAND.aim.handL = new THREE.Vector3(0.06, -0.99, 0.10);
+STAND.aim.faR = STAND.aim.handR = new THREE.Vector3(-0.06, -0.99, 0.10);
+
+function derive(base, tweak) {
+  const o = { aim: {}, drop: base.drop || 0, tweak };
+  for (const k in base.aim) o.aim[k] = base.aim[k].clone();
+  return o;
+}
+POSES5.wStand = derive(STAND, { uaL: -0.4, faL: 0.8, uaR: -0.4, faR: 0.8 });
+POSES5.wHands = derive(STAND, { uaL: 0.4, faL: 0.8, uaR: 0.5, faR: 0.8 });
+POSES5.wMouth = derive(STAND, { uaL: -2.6, faL: -2.5, uaR: -0.3, faR: 0.8 });
+POSES5.wNose = derive(STAND, { uaL: -2.6, faL: -2.3, uaR: -0.3, faR: 0.8 });
+POSES5.wFace = derive(STAND, { uaL: -2.6, faL: -2.3, uaR: -2.6, faR: -2.4 });
+POSES5.wArm = derive(STAND, { uaL: 0.8, faL: 0.4, uaR: 0.8, faR: 0.8 });
+POSES5.wHead = derive(STAND, { uaL: -2.6, faL: -1.7, uaR: -2.6, faR: -1.7 });
+POSES5.wEars = derive(STAND, { uaL: -2.4, faL: -2.5, uaR: -2.6, faR: -2.5 });
+POSES5.wDua = derive(STAND, { uaL: 0.6, faL: 0.8, uaR: 0.7, faR: 0.8 });
+POSES5.wFeet = derive(POSES5.ruku, { uaL: -0.2, faL: 0.7, uaR: -0.1, faR: -2.6 });
