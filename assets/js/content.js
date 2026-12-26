@@ -161,8 +161,8 @@ const CONTENT = {
         'tashahhud2': { id: 'salah-18', title: 'التشهد الأخير والإشارة بالسبابة', text: 'اجلس متوركًا في التشهد الأخير، واقرأ التشهد كاملًا، وأشر بالسبابة عند الدعاء.', fig: 'tashahhud', dua: 'التحيات لله، والصلوات، والطيبات، السلام عليك أيها النبي ورحمة الله وبركاته، السلام علينا وعلى عباد الله الصالحين، أشهد أن لا إله إلا الله، وأشهد أن محمدًا عبده ورسوله.' },
         'ibrahimiyya': { id: 'salah-19', title: 'الصلاة الإبراهيمية', text: 'صلّ على النبي ﷺ بعد التشهد كما ورد.', fig: 'tashahhud', dua: 'اللهم صل على محمد وعلى آل محمد، كما صليت على إبراهيم وعلى آل إبراهيم، إنك حميد مجيد. اللهم بارك على محمد وعلى آل محمد، كما باركت على إبراهيم وعلى آل إبراهيم، إنك حميد مجيد.' },
         'dua': { id: 'salah-20', title: 'الدعاء قبل السلام', text: 'استعذ بالله من أربع، ثم ادعُ لنفسك بما شئت من الدعاء الوارد.', fig: 'tashahhud', dua: 'اللهم إني أعوذ بك من عذاب جهنم، ومن عذاب القبر، ومن فتنة المحيا والممات، ومن شر فتنة المسيح الدجال.' },
-        'salamR': { id: 'salah-21', title: 'السلام عن اليمين', text: 'التفت عن يمينك وقل: السلام عليكم ورحمة الله.', fig: 'salam' },
-        'salamL': { id: 'salah-22', title: 'السلام عن اليسار', text: 'ثم التفت عن يسارك وقل مثل ذلك، وبها تخرج من الصلاة.', fig: 'salam' }
+        'salamR': { id: 'salah-21', title: 'السلام عن اليمين', text: 'التفت عن يمينك وقل: السلام عليكم ورحمة الله.', fig: 'salamR' },
+        'salamL': { id: 'salah-22', title: 'السلام عن اليسار', text: 'ثم التفت عن يسارك وقل مثل ذلك، وبها تخرج من الصلاة.', fig: 'salamL' }
       },
       notesTitle: 'من فقه الصلاة',
       notes: [
@@ -342,8 +342,8 @@ const CONTENT = {
         'tashahhud2': { id: 'salah-18', title: 'El tashahhud final y el índice', text: 'En el tashahhud final siéntate con la pierna derecha erguida y la izquierda bajo la derecha; recita el tashahhud completo y señala con el índice al suplicar.', fig: 'tashahhud', dua: 'At-tahiyyatu lil-lahi was-salawatu wat-tayyibat, as-salamu \'alaika ayyuha an-nabiyyu wa rahmatu Al-lahi wa barakatuh, as-salamu \'alaina wa \'ala \'ibadi Al-lahi as-salihin, ash-hadu an la ilaha illa Al-lah, wa ash-hadu anna Muhammadan \'abduhu wa rasuluh.' },
         'ibrahimiyya': { id: 'salah-19', title: 'La súplica de Ibrahim', text: 'Pide bendiciones por el Profeta, que la paz y las bendiciones de Al-lah sean con él, después del tashahhud.', fig: 'tashahhud', dua: 'Al-lahumma salli \'ala Muhammad wa \'ala ali Muhammad, kama sallaita \'ala Ibrahim wa \'ala ali Ibrahim, innaka hamidun mayid. Al-lahumma barik \'ala Muhammad wa \'ala ali Muhammad, kama barakta \'ala Ibrahim wa \'ala ali Ibrahim, innaka hamidun mayid.' },
         'dua': { id: 'salah-20', title: 'La súplica antes del saludo', text: 'Busca refugio en Al-lah de cuatro cosas y luego suplica lo que quieras de las súplicas transmitidas.', fig: 'tashahhud', dua: 'Al-lahumma inni a\'udhu bika min \'adhabi yahannam, wa min \'adhabi al-qabr, wa min fitnati al-mahya wa al-mamat, wa min sharri fitnati al-masih ad-dayyal.' },
-        'salamR': { id: 'salah-21', title: 'El saludo a la derecha', text: 'Gira la cara a la derecha y di: «As-salamu \'alaikum wa rahmatu Al-lah».', fig: 'salam' },
-        'salamL': { id: 'salah-22', title: 'El saludo a la izquierda', text: 'Luego gira a la izquierda y di lo mismo; con ello sales de la oración.', fig: 'salam' }
+        'salamR': { id: 'salah-21', title: 'El saludo a la derecha', text: 'Gira la cara a la derecha y di: «As-salamu \'alaikum wa rahmatu Al-lah».', fig: 'salamR' },
+        'salamL': { id: 'salah-22', title: 'El saludo a la izquierda', text: 'Luego gira a la izquierda y di lo mismo; con ello sales de la oración.', fig: 'salamL' }
       },
       notesTitle: 'Sobre la oración',
       notes: [

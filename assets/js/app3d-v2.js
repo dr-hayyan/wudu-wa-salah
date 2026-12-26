@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { POSES6 } from './poses-cesium.js?v=3';
+import { POSES6 } from './poses-cesium.js?v=7';
 import { loadFigure, makePoser } from './fig-cesium.js?v=6';
 import { POSES, applyPose, lerpPose } from './poses.js';
 
@@ -175,8 +175,8 @@ const FIG = { root: null, bones: null, group: new THREE.Group(), ready: false, s
 function syncHead() {}
 scene.add(FIG.group);
 const PMAP = {
-  qiyam: 'qiyam', takbir: 'takbir', ruku: 'ruku', rise: 'qiyam', sujud: 'sujud',
-  jalsa: 'jalsa', tashahhud: 'jalsa', salam: 'jalsa',
+  qiyam: 'qiyam', takbir: 'takbir', ruku: 'ruku', rise: 'rise', sujud: 'sujud',
+  jalsa: 'jalsa', tashahhud: 'tashahhud', salam: 'salamR', salamR: 'salamR', salamL: 'salamL',
   wStand: 'qiyam', wHands: 'qiyam', wMouth: 'wFace', wNose: 'wFace', wFace: 'wFace',
   wArm: 'wArm', wHead: 'wFace', wEars: 'wFace', wFeet: 'wFeet', wDua: 'wDua'
 };
@@ -194,7 +194,7 @@ function applyCur() {
   if (!FIG.ready || !FIG.poser) return;
   FIG.poser({ aim: CUR.aim, drop: CUR.drop, tweak: CUR.tweak, handL: CUR.handL, handR: CUR.handR });
 }
-const LOW_POSES = { sujud: 1, jalsa: 1, tashahhud: 1, ruku: 1 };
+const LOW_POSES = { sujud: 1, jalsa: 1, tashahhud: 1, salamR: 1, salamL: 1, ruku: 1 };
 function cameraFor(key) {
   const low = LOW_POSES[key];
   controls.target.set(0, low ? 0.45 : 0.88, 0);
@@ -327,7 +327,7 @@ const POSEMAP = {
   niyyah: 'wStand', hands: 'wHands', mouth: 'wMouth', nose: 'wNose', face: 'wFace',
   arms: 'wArm', head: 'wHead', ears: 'wEars', feet: 'wFeet', dua: 'wDua',
   qiyam: 'qiyam', takbir: 'takbir', ruku: 'ruku', rise: 'rise', sujud: 'sujud',
-  jalsa: 'jalsa', tashahhud: 'tashahhud', salam: 'salam'
+  jalsa: 'jalsa', tashahhud: 'tashahhud', salam: 'salam', salamR: 'salamR', salamL: 'salamL'
 };
 
 function sequence() {

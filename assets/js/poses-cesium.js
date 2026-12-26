@@ -10,6 +10,8 @@ base.aim.shL = V(0.86, -0.40, 0.06); base.aim.shR = V(-0.86, -0.40, 0.06);
 base.aim.uaL = V(0.10, -0.98, 0.10); base.aim.uaR = V(-0.10, -0.98, 0.10);
 base.aim.faL = V(0.05, -0.97, 0.22); base.aim.faR = V(-0.05, -0.97, 0.22);
 base.aim.handL = V(0.04, -0.97, 0.24); base.aim.handR = V(-0.04, -0.97, 0.24);
+base.aim.thL = V(0.10, -0.97, 0.20); base.aim.thR = V(-0.10, -0.97, 0.20);
+base.aim.snL = V(0.02, -0.99, -0.10); base.aim.snR = V(-0.02, -0.99, -0.10);
 
 export const POSES6 = {
   qiyam: base,
@@ -18,12 +20,11 @@ export const POSES6 = {
   sujud: (function () {
     const o = cp(POSES5.sujud);
     o.drop = 0; o.tweak = null;
-    o.aim.hips = V(0, 0.30, 0.95); o.aim.spine1 = V(0, -0.55, 0.84); o.aim.spine2 = V(0, -0.85, 0.53);
-    o.aim.neck = V(0, -0.96, 0.28); o.aim.head = V(0, -0.99, 0.14);
-    o.aim.shL = V(0.46, -0.58, 0.67); o.aim.shR = V(-0.46, -0.58, 0.67);
-    o.aim.uaL = V(0.10, -0.88, 0.46); o.aim.uaR = V(-0.10, -0.88, 0.46);
-    o.aim.faL = V(0.03, -0.52, 0.85); o.aim.faR = V(-0.03, -0.52, 0.85);
-    o.aim.handL = V(0.02, -0.22, 0.98); o.aim.handR = V(-0.02, -0.22, 0.98);
+    o.aim.hips = V(0, 0.72, 0.69); o.aim.spine1 = V(0, -0.82, 0.57); o.aim.spine2 = V(0, -1.0, 0.02);
+    o.aim.neck = V(0, -1.0, -0.10); o.aim.head = V(0, -0.97, -0.24);
+    o.aim.shL = V(0.42, -0.62, 0.66); o.aim.shR = V(-0.42, -0.62, 0.66);
+    o.aim.uaL = V(0.16, -0.86, 0.48); o.aim.uaR = V(-0.16, -0.86, 0.48);
+    o.aim.faL = V(0.05, -0.60, 0.80); o.aim.faR = V(-0.05, -0.60, 0.80);
     o.aim.thL = V(0.12, -0.95, 0.28); o.aim.thR = V(-0.12, -0.95, 0.28);
     o.aim.snL = V(0.03, -0.02, -1.00); o.aim.snR = V(-0.03, -0.02, -1.00);
     o.aim.ftL = V(0, -0.05, -1.00); o.aim.ftR = V(0, -0.05, -1.00);
@@ -33,15 +34,12 @@ export const POSES6 = {
   jalsa: (function () {
     const o = cp(POSES5.jalsa);
     o.drop = 0; o.tweak = null;
-    o.aim.hips = V(0, 1, 0.02); o.aim.spine1 = V(0, 1, 0.02); o.aim.spine2 = V(0, 1, 0.01);
-    o.aim.neck = V(0, 0.99, 0.12); o.aim.head = V(0, 0.97, 0.22);
-    o.aim.shL = V(0.86, -0.36, 0.06); o.aim.shR = V(-0.86, -0.36, 0.06);
-    o.aim.uaL = V(0.22, -0.88, 0.42); o.aim.uaR = V(-0.22, -0.88, 0.42);
-    o.aim.faL = V(0.06, -0.72, 0.69); o.aim.faR = V(-0.06, -0.72, 0.69);
-    o.aim.thL = V(0.10, -0.96, 0.26); o.aim.thR = V(-0.10, -0.96, 0.26);
-    o.aim.snL = V(0.03, -0.02, -1.00); o.aim.snR = V(-0.06, -0.92, 0.39);
-    o.aim.ftL = V(0, -0.05, -1.00); o.aim.ftR = V(0, -0.70, 0.71);
-    o.aim.toL = V(0, -0.15, -0.99); o.aim.toR = V(0, -0.60, 0.80);
+    o.aim.hips = V(0, 1, 0.02); o.aim.spine1 = V(0, 1, 0.03); o.aim.spine2 = V(0, 1, 0.02);
+    o.aim.neck = V(0, 0.99, 0.12); o.aim.head = V(0, 0.97, 0.24);
+    o.aim.thL = V(0.14, -0.36, 0.92); o.aim.thR = V(-0.14, -0.36, 0.92);
+    o.aim.snL = V(0.04, -0.72, -0.69); o.aim.snR = V(-0.04, -0.86, -0.50);
+    o.aim.ftL = V(0, -0.90, -0.44); o.aim.ftR = V(0, -0.99, -0.12);
+    o.aim.toL = V(0, -0.97, -0.24); o.aim.toR = V(0, -0.99, 0.12);
     return o;
   })()
 };
@@ -101,3 +99,29 @@ hands(POSES6.wArm = W(), [-0.03, 1.10, 0.34], [-0.26, 1.02, 0.30]);
 hands(POSES6.wHead = W(), [0.10, 1.05, 0.22], [0.0, 1.52, 0.10]);
 hands(POSES6.wEars = W(), [0.14, 1.42, 0.02], [-0.14, 1.42, 0.02]);
 hands(POSES6.wDua = W(), [0.13, 1.16, 0.30], [-0.13, 1.16, 0.30]);
+
+/* ===== أوضاع الصلاة: قيام بالقراءة، جلوس، تشهد، سلام ===== */
+POSES6.rise = cp(base);
+POSES6.rise.aim.shL = V(0.86, -0.40, 0.06); POSES6.rise.aim.shR = V(-0.86, -0.40, 0.06);
+
+/* اليدان مضمومتان على الصدر في القيام (القراءة) */
+POSES6.qiyam = hands(cp(base), [0.05, 1.24, 0.26], [-0.05, 1.19, 0.28]);
+
+/* جلوس التشهد: اليدان على الفخذين */
+function seated(handL_, handR_, headTilt) {
+  const o = cp(POSES6.jalsa);
+  if (headTilt) { o.aim.head = H(headTilt[0], headTilt[1], headTilt[2]); }
+  return o;
+}
+function sitArms(o) {
+  o.aim.shL = V(0.78, -0.55, 0.20); o.aim.shR = V(-0.78, -0.55, 0.20);
+  o.aim.uaL = V(0.22, -0.78, 0.58); o.aim.uaR = V(-0.22, -0.78, 0.58);
+  o.aim.faL = V(0.08, -0.50, 0.86); o.aim.faR = V(-0.08, -0.50, 0.86);
+  o.handL = H(0.16, 0.34, 0.40); o.handR = H(-0.16, 0.34, 0.40);
+  return o;
+}
+sitArms(POSES6.jalsa);
+POSES6.tashahhud = sitArms(seated([0.15, 0.46, 0.46], [-0.15, 0.46, 0.46]));
+POSES6.salamR = sitArms(seated([0.15, 0.46, 0.46], [-0.15, 0.46, 0.46], [-0.74, -0.10, 0.66]));
+POSES6.salamL = sitArms(seated([0.15, 0.46, 0.46], [-0.15, 0.46, 0.46], [0.74, -0.10, 0.66]));
+POSES6.salam = POSES6.salamR;
