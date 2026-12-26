@@ -58,22 +58,23 @@ export const POSES5 = {
     }
   },
   sujud: {
-    drop: -0.36,
+    drop: -0.45,
+    tweak: { uaL: -0.35, faL: 0.4, uaR: -0.35, faR: 0.4 },
     aim: {
       hips: V(0, -0.45, 0.89), spine1: V(0, -0.50, 0.87), spine2: V(0, -0.52, 0.85), spine3: V(0, -0.52, 0.85),
       neck: V(0, -0.62, 0.78), head: V(0, -0.86, 0.51),
-      shL: V(0.86, -0.45, 0.24), shR: V(-0.86, -0.45, 0.24),
-      uaL: V(0.22, -0.50, 0.84), uaR: V(-0.22, -0.50, 0.84),
-      faL: V(0.10, -0.62, 0.78), faR: V(-0.10, -0.62, 0.78),
-      handL: V(0.04, -0.86, 0.50), handR: V(-0.04, -0.86, 0.50),
-      thL: V(0.10, -0.99, 0.10), thR: V(-0.10, -0.99, 0.10),
-      snL: V(0.03, -0.08, -0.99), snR: V(-0.03, -0.08, -0.99),
+      shL: V(0.80, -0.15, 0.58), shR: V(-0.80, -0.15, 0.58),
+      uaL: V(0.22, -0.18, 0.96), uaR: V(-0.22, -0.18, 0.96),
+      faL: V(0.10, -0.60, 0.79), faR: V(-0.10, -0.60, 0.79),
+      handL: V(0.05, -0.78, 0.62), handR: V(-0.05, -0.78, 0.62),
+      thL: V(0.10, -0.83, 0.55), thR: V(-0.10, -0.83, 0.55),
+      snL: V(0.03, -0.04, -0.99), snR: V(-0.03, -0.04, -0.99),
       ftL: V(0, -0.70, -0.71), ftR: V(0, -0.70, -0.71),
       toL: V(0, -0.55, -0.83), toR: V(0, -0.55, -0.83)
     }
   },
   jalsa: {
-    drop: -0.51,
+    drop: -0.57,
     aim: {
       hips: V(0, 1, 0.04), spine1: V(0, 1, 0.02), spine2: V(0, 1, 0.01), spine3: V(0, 1, 0),
       neck: V(0, 0.99, 0.12), head: V(0, 0.97, 0.22),
@@ -126,6 +127,13 @@ export function applyHumanPose(root, bones, pose) {
     const b = bones[k], t = pose.aim[k];
     if (!b || !t) continue;
     aimBone(root, b, t);
+  }
+  if (pose.tweak) {
+    const AX = new THREE.Vector3(1, 0, 0);
+    for (const k in pose.tweak) {
+      const b = bones[k]; if (!b) continue;
+      b.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(AX, pose.tweak[k]));
+    }
   }
   root.position.y = pose.drop || 0;
   root.updateMatrixWorld(true);

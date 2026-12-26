@@ -11,8 +11,8 @@ export const POSES = {
   qiyam: P({
     rootY: 0, hips: [0, 0, 0],
     spine: [0.02, 0, 0], chest: [0.02, 0, 0], neck: [0, 0, 0], head: [0.03, 0, 0],
-    shoulderL: [-0.48, 0, -0.26], elbowL: [-1.12, 0, -0.86],
-    shoulderR: [-0.42, 0, 0.30], elbowR: [-1.18, 0, 0.92],
+    shoulderL: [-0.30, 0, -0.08], elbowL: [-1.85, 0, -0.30],
+    shoulderR: [-0.30, 0, 0.08], elbowR: [-1.85, 0, 0.30],
     thighL: [0, 0, 0.02], shinL: [0, 0, 0],
     thighR: [0, 0, -0.02], shinR: [0, 0, 0],
     skirt: [0, 0, 0]
@@ -21,8 +21,8 @@ export const POSES = {
   takbir: P({
     rootY: 0, hips: [0, 0, 0],
     spine: [0.02, 0, 0], chest: [0.01, 0, 0], neck: [0, 0, 0], head: [0.02, 0, 0],
-    shoulderL: [-1.52, 0, -0.30], elbowL: [-1.32, 0, -0.14],
-    shoulderR: [-1.52, 0, 0.30], elbowR: [-1.32, 0, 0.14],
+    shoulderL: [-1.50, 0, -0.18], elbowL: [-1.30, 0, -0.40],
+    shoulderR: [-1.50, 0, 0.18], elbowR: [-1.30, 0, 0.40],
     thighL: [0, 0, 0.02], shinL: [0, 0, 0],
     thighR: [0, 0, -0.02], shinR: [0, 0, 0],
     skirt: [0, 0, 0]
@@ -30,7 +30,7 @@ export const POSES = {
   /* ركوع: الظهر مستوٍ واليدان على الركبتين */
   ruku: P({
     rootY: 0, hips: [0.06, 0, 0],
-    spine: [1.44, 0, 0], chest: [0.10, 0, 0], neck: [0.05, 0, 0], head: [0.12, 0, 0],
+    spine: [1.55, 0, 0], chest: [0.04, 0, 0], neck: [0.02, 0, 0], head: [0.10, 0, 0],
     shoulderL: [-1.44, 0, -0.12], elbowL: [-0.18, 0, 0],
     shoulderR: [-1.44, 0, 0.12], elbowR: [-0.18, 0, 0],
     thighL: [0.03, 0, 0.02], shinL: [0.02, 0, 0],

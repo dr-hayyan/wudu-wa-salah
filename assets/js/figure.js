@@ -102,7 +102,7 @@ export function buildFigure(gender) {
     elbow.position.y = -0.28;
     shoulder.add(elbow);
 
-    const loSleeve = mesh(new THREE.CylinderGeometry(0.086, 0.106, 0.27, 22, 1, true), CLOTHM());
+    const loSleeve = mesh(new THREE.CylinderGeometry(0.086, 0.106, 0.27, 22, 1, false), CLOTHM());
     loSleeve.position.y = -0.135;
     elbow.add(loSleeve);
 

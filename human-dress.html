@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { POSES5, collectBones, applyHumanPose } from './assets/js/human.js';
-import { dressFigure } from './assets/js/cloth.js';
+import { dressFromBody } from './assets/js/cloth.js';
 const Q=new URLSearchParams(location.search);
 const names=(Q.get('only')||'qiyam,takbir,ruku,sujud,jalsa').split(',');
 const gender=Q.get('g')||'male';
@@ -32,15 +32,15 @@ names.forEach((n,i)=>{
     const root=g.scene;
     const box=new THREE.Box3().setFromObject(root);const size=box.getSize(new THREE.Vector3());
     const k=1.75/size.y;
-    let skin=null;
-    root.traverse(o=>{ if(o.isSkinnedMesh&&!skin) skin=o; if(o.isMesh){o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;} });
+    const skins=[];
+    root.traverse(o=>{ if(o.isSkinnedMesh) skins.push(o); if(o.isMesh){o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;} });
     const holder=new THREE.Group();holder.rotation.y=Math.PI;holder.scale.setScalar(k);
     holder.add(root);
     holder.position.x=(i-(cols-1)/2)*(W/ppu/cols);
     scene.add(holder);
     holder.updateMatrixWorld(true);
     const bones=collectBones(root);
-    dressFigure(skin,skin.skeleton,bones,gender,holder);
+    dressFromBody(skins,gender,skins[0]);
     holder.updateMatrixWorld(true);
     applyHumanPose(root,bones,POSES5[n]||POSES5.qiyam);
     done++;
