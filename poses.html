@@ -19,15 +19,16 @@ const cols = only ? names.length : 6;
 const rows = Math.ceil(names.length / cols);
 const az = parseFloat(Q.get('az') || '0.30');
 const alongZ = Q.get('layout') === 'z';
+const G = Q.get('g');
 
 const W = only ? Math.round(560 * cols) : 1800;
 
 const H = only ? 620 : 1340;
-const worldH = only ? 2.3 : rows * 2.15;
+const worldH = only ? 2.75 : rows * 2.15;
 const ppu = H / worldH;
 const worldW = W / ppu;
 const CW = worldW / cols;
-const CH = only ? 2.3 : 2.15;
+const CH = only ? 2.75 : 2.15;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(1);
@@ -69,8 +70,11 @@ names.forEach((n, i) => {
   const x = alongZ ? 0 : (col - (cols - 1) / 2) * CW;
   const z = alongZ ? (col - (cols - 1) / 2) * CW : 0;
   const y = -row * CH;
-  const f = buildFigure(i % 3 === 1 ? 'female' : 'male');
+  const f = buildFigure(G || (i % 3 === 1 ? 'female' : 'male'));
   applyPose(f.joints, POSES[n]);
+  f.group.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(f.group);
+  if (bb.min.y < 0) f.group.position.y = -bb.min.y;
   const holder = new THREE.Group();
   holder.position.set(x, y, z);
   holder.add(f.group);

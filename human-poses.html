@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><title>human poses</title>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+<style>html,body{margin:0;background:#0a1512;overflow:hidden}canvas{display:block}</style></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { POSES5, collectBones, applyHumanPose } from './assets/js/human.js';
+const Q=new URLSearchParams(location.search);
+const names=(Q.get('only')||'qiyam,takbir,ruku,sujud,jalsa').split(',');
+const az=parseFloat(Q.get('az')||'0.35');
+const cols=names.length, W=520*cols, H=700;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H,false);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a1512);
+scene.add(new THREE.HemisphereLight(0xdceee4,0x0d1a15,1.0));
+const dl=new THREE.DirectionalLight(0xfff1d9,2.1);dl.position.set(3,7,5);scene.add(dl);
+const dl2=new THREE.DirectionalLight(0x9fd8c4,0.55);dl2.position.set(-4,3,-3);scene.add(dl2);
+const worldW=W/ (H/2.6); const ppu=H/2.6;
+const cam=new THREE.OrthographicCamera(-W/ppu/2, W/ppu/2, 2.6/2, -2.6/2, 0.1, 100);
+cam.position.set(Math.sin(az)*20, 1.5, Math.cos(az)*20); cam.lookAt(0,0.95,0);
+scene.add(new THREE.GridHelper(30,60,0x24443a,0x16281f));
+const loader=new GLTFLoader();
+let done=0;
+names.forEach((n,i)=>{
+  loader.load('./assets/models/quat-base.glb', g=>{
+    const root=g.scene;
+    const box=new THREE.Box3().setFromObject(root); const size=box.getSize(new THREE.Vector3());
+    root.scale.setScalar(1.75/size.y);
+    root.traverse(o=>{ if(o.isMesh){o.castShadow=true;o.frustumCulled=false;o.receiveShadow=true;} });
+    const holder=new THREE.Group();
+    holder.rotation.y=Math.PI;
+    holder.add(root);
+    holder.position.x=(i-(cols-1)/2)*(W/ppu/cols);
+    scene.add(holder);
+    holder.updateMatrixWorld(true);
+    const bones=collectBones(root);
+    applyHumanPose(root,bones,POSES5[n]||POSES5.qiyam);
+    done++;
+    if(done===names.length){ renderer.render(scene,cam); document.title='OK'; }
+  }, undefined, e=>{ document.title='ERR '+e; });
+});
+</script></body></html>

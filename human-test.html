@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><title>human</title>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+<style>html,body{margin:0;background:#0a1512;overflow:hidden}canvas{display:block}</style></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const Q=new URLSearchParams(location.search);
+const az=parseFloat(Q.get('az')||'0.35');
+const W=560,H=760;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H,false);
+renderer.shadowMap.enabled=true;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a1512);
+scene.add(new THREE.HemisphereLight(0xdceee4,0x0d1a15,1.0));
+const d=new THREE.DirectionalLight(0xfff1d9,2.2);d.position.set(3,6,5);scene.add(d);
+const d2=new THREE.DirectionalLight(0x9fd8c4,0.6);d2.position.set(-4,3,-3);scene.add(d2);
+const cam=new THREE.PerspectiveCamera(32,W/H,0.05,60);
+cam.position.set(Math.sin(az)*3.6,1.15,Math.cos(az)*3.6);cam.lookAt(0,0.95,0);
+const grid=new THREE.GridHelper(12,24,0x24443a,0x16281f);scene.add(grid);
+new GLTFLoader().load('./assets/models/quat-base.glb',g=>{
+  const root=g.scene;
+  const box=new THREE.Box3().setFromObject(root);
+  const size=box.getSize(new THREE.Vector3());
+  const s=1.75/size.y; root.scale.setScalar(s);
+  root.updateMatrixWorld(true);
+  const b2=new THREE.Box3().setFromObject(root);
+  root.position.y-=b2.min.y;
+  const bones=[];
+  root.traverse(o=>{ if(o.isBone) bones.push(o.name);
+    if(o.isMesh){o.castShadow=true;o.frustumCulled=false;} });
+  scene.add(root);
+  renderer.render(scene,cam);
+  document.title='OK '+bones.length+' h='+size.y.toFixed(3);
+},undefined,e=>{document.title='ERR';});
+</script></body></html>
