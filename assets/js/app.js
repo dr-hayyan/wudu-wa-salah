@@ -35,6 +35,7 @@
   /* ---------- الصوت ---------- */
   const audio = new Audio();
   audio.preload = 'none';
+  window.__wsAudio = audio;
   let playingId = null;
 
   function audioAvailable(id) { return AUDIO_OK.indexOf(id) !== -1; }
@@ -156,7 +157,7 @@
     const pct = Math.round(((i + 1) / n) * 100);
     let dots = '';
     for (let k = 0; k < n; k++) {
-      dots += `<span class="dot ${k === i ? 'on' : (k < i ? 'done' : '')}"></span>`;
+      dots += `<button class="dot ${k === i ? 'on' : (k < i ? 'done' : '')}" data-action="goto" data-i="${k}" aria-label="${t.ui.stepOf(k + 1, n)}"></button>`;
     }
     return `<div class="progress">
       <span class="cnt">${t.ui.stepOf(i + 1, n)}</span>
@@ -336,6 +337,12 @@
   /* ---------- النهاية ---------- */
   function renderFinish() {
     const t = T();
+    const wasSalah = state.route === 'salah';
+    let sub = t.ui.doneSub;
+    if (wasSalah) {
+      const { prayer } = salahSequence();
+      sub = `${prayer.name} — ${t.ui.rakAhOf(prayer.rakaat, prayer.rakaat).replace(/^[^0-9\u0660-\u0669]*/, '')} · ${t.ui.doneSub}`;
+    }
     view.innerHTML = `
       <section class="screen finish">
         <div class="tick">${icon('i-check')}</div>
@@ -375,6 +382,7 @@
     else if (a === 'begin-salah') { go('salah', { salahStep: 0 }); }
     else if (a === 'next') { next(); }
     else if (a === 'prev') { prev(); }
+    else if (a === 'goto') { setIdx(parseInt(el.dataset.i, 10) || 0); }
     else if (a === 'listen') { playAudio(el.dataset.id, el); }
     else if (a === 'restart') { go('home', { wuduStep: 0, salahStep: 0, done: false }); }
     else if (a === 'resume') {
