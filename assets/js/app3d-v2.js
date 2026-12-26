@@ -161,7 +161,37 @@ basin.visible = false;
 scene.add(basin);
 
 /* المجسّم: Quaternius + كسوة من نفس الشبكة */
-const FIG = { root: null, bones: null, group: new THREE.Group(), ready: false, skinned: [], cloth: [] };
+const FIG = { root: null, bones: null, group: new THREE.Group(), ready: false, skinned: [], cloth: [], head: new THREE.Group() };
+scene.add(FIG.head);
+
+function headAccessories() {
+  for (const m of [...FIG.head.children]) { FIG.head.remove(m); m.geometry.dispose(); }
+  const mk = (geo, color, pos, sc, rough) => {
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+      color, roughness: rough === undefined ? 0.92 : rough, metalness: 0
+    }));
+    m.position.set(pos[0], pos[1], pos[2]);
+    if (sc) m.scale.set(sc[0], sc[1], sc[2]);
+    m.castShadow = true; m.receiveShadow = true;
+    FIG.head.add(m); return m;
+  };
+  if (state.gender === 'female') {
+    /* بيضاوي مغلق أكبر من الرأس + دراب على الكتفين (المحور: +Z أعلى، +X أمام) */
+    mk(new THREE.SphereGeometry(0.126, 44, 30), 0xa9bcc4, [0.010, 0.078, 0.004], [1.02, 1.10, 1.06]);
+    mk(new THREE.SphereGeometry(0.074, 32, 22), 0xd9ab84, [0.086, 0.052, 0.002], [0.55, 1.05, 0.95], 0.9);
+    const drape = mk(new THREE.CylinderGeometry(0.120, 0.215, 0.26, 44, 1, true), 0xa9bcc4, [0, -0.050, 0]);
+  } else {
+  }
+}
+
+function syncHead() {
+  if (!FIG.ready || !FIG.bones || !FIG.bones.head) return;
+  FIG.root.updateMatrixWorld(true);
+  const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+  FIG.bones.head.matrixWorld.decompose(p, q, sc);
+  FIG.head.position.copy(p);
+  FIG.head.quaternion.copy(q);
+}
 scene.add(FIG.group);
 const PMAP = {
   qiyam: 'qiyam', takbir: 'takbir', ruku: 'ruku', rise: 'qiyam', sujud: 'sujud',
@@ -186,7 +216,7 @@ function setPose(name) {
   const key = PMAP[name] || 'qiyam';
   const target = POSES5[key] || POSES5.qiyam;
   if (!FIG.ready) { pendingPose = key; return; }
-  if (window.__instantPose) { CUR.aim = {}; const c = clonePose(target); CUR.aim = c.aim; CUR.drop = c.drop; CUR.tweak = c.tweak; applyCur(); return; }
+  if (window.__instantPose) { const c = clonePose(target); CUR.aim = c.aim; CUR.drop = c.drop; CUR.tweak = c.tweak; applyCur(); syncHead(); return; }
   poseFrom = { aim: {}, drop: CUR.drop, tweak: CUR.tweak };
   for (const k in CUR.aim) poseFrom.aim[k] = CUR.aim[k].clone();
   poseTo = clonePose(target);
@@ -207,6 +237,7 @@ function stepPose(dt) {
   CUR.drop = poseFrom.drop + (poseTo.drop - poseFrom.drop) * e;
   CUR.tweak = e < 0.5 ? poseFrom.tweak : poseTo.tweak;
   applyCur();
+  syncHead();
 }
 
 function rebuildFigure() {
@@ -214,7 +245,9 @@ function rebuildFigure() {
   for (const m of FIG.cloth) { if (m.parent) m.parent.remove(m); m.geometry.dispose(); }
   FIG.cloth = [];
   try { FIG.cloth = dressFromBody(FIG.skinned, state.gender, FIG.skinned[0]) || []; } catch (e) { console.warn(e); }
+  headAccessories();
   applyCur();
+  syncHead();
 }
 
 new GLTFLoader().load('./assets/models/quat-base.glb', g => {
@@ -230,11 +263,13 @@ new GLTFLoader().load('./assets/models/quat-base.glb', g => {
   const skinned = []; root.traverse(o => { if (o.isSkinnedMesh) skinned.push(o); });
   FIG.skinned = skinned;
   try { FIG.cloth = dressFromBody(skinned, state.gender, skinned[0]) || []; } catch (e) { console.warn('cloth', e); }
+  headAccessories();
   FIG.ready = true;
   const first = POSES5[pendingPose] || POSES5.qiyam;
   const c = clonePose(first);
   CUR.aim = c.aim; CUR.drop = c.drop; CUR.tweak = c.tweak;
   applyCur();
+  syncHead();
   framePose(true);
 });
 

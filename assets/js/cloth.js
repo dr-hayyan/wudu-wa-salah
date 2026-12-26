@@ -108,41 +108,6 @@ export function dressFromBody(skinnedMeshes, gender, mainMesh) {
 
     addPiece(keepBody, clothMat(CLOTH), 0.012);
 
-    if (src === (mainMesh || skinnedMeshes[0]) && keepHead.length) {
-      /* صندوق الرأس وحده (لا صندوق الجسم كله) */
-      const hb = new THREE.Box3();
-      const tmp = new THREE.Vector3();
-      const ph = geo.attributes.position;
-      for (const vi of keepHead) { tmp.fromBufferAttribute(ph, vi); hb.expandByPoint(tmp); }
-      const hz = hb.max.z - hb.min.z, hx = hb.max.x - hb.min.x;
-      if (female) {
-        /* حجاب: كل الرأس والرقبة مع فتحة وجه أمامية */
-        addPiece(keepHead, clothMat(CLOTH2), 0.030, (list, g) => {
-          const pp = g.attributes.position, out = [];
-          for (let i = 0; i < list.length; i += 3) {
-            let cx = 0, cz = 0;
-            for (let k = 0; k < 3; k++) { cx += pp.getX(list[i + k]); cz += pp.getZ(list[i + k]); }
-            cx /= 3; cz /= 3;
-            const inFace = cx > hb.min.x + hx * 0.30 &&
-              cz > hb.min.z + hz * 0.40 && cz < hb.min.z + hz * 0.74;
-            if (!inFace) out.push(list[i], list[i + 1], list[i + 2]);
-          }
-          return out;
-        });
-      } else {
-        /* طاقية: أعلى الرأس فقط */
-        addPiece(keepHead, clothMat(CLOTH2), 0.026, (list, g) => {
-          const pp = g.attributes.position, out = [];
-          const zTop = hb.min.z + hz * 0.74;
-          for (let i = 0; i < list.length; i += 3) {
-            let cz = 0;
-            for (let k = 0; k < 3; k++) cz += pp.getZ(list[i + k]);
-            if (cz / 3 > zTop) out.push(list[i], list[i + 1], list[i + 2]);
-          }
-          return out;
-        });
-      }
-    }
   }
   return made;
 }
