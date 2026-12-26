@@ -39,10 +39,10 @@ scene.background = new THREE.Color(0xe8e3d8);
 scene.fog = new THREE.Fog(0xe8e3d8, 8, 18);
 
 const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
-camera.position.set(1.55, 2.35, 3.45);
+camera.position.set(1.62, 1.95, 3.75);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 0.95, 0);
+controls.target.set(0, 0.88, 0);
 controls.enableDamping = true;
 controls.dampingFactor = 0.07;
 controls.enablePan = false;
