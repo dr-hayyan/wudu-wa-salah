@@ -1,0 +1,340 @@
+<!doctype html><html><body style="margin:0;background:#e8e3d8">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { aimBone } from './assets/js/human.js?v=41';
+
+const Q=new URLSearchParams(location.search);
+const SEX=Q.get('sex')||'m';
+const POSE=Q.get('pose')||'qiyam';
+const ANG=(Q.get('ang')||'').split(',').filter(Boolean).map(Number);
+
+const cv=document.createElement('canvas'); cv.width=700; cv.height=800; document.body.appendChild(cv);
+const dbg=document.createElement('div'); dbg.id='m';
+dbg.style.cssText='position:fixed;left:0;top:0;font:10px monospace;color:#111;background:#ffffffaa;padding:3px;white-space:pre;z-index:9';
+document.body.appendChild(dbg);
+window.onerror=(m,u,l)=>{document.title='ERR '+m+' @'+l;};
+
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const AX={x:V(1,0,0),y:V(0,1,0),z:V(0,0,1)};
+
+new GLTFLoader().load('./assets/models/cesium-man.glb', g=>{ try{
+  const root=g.scene;
+  const box=new THREE.Box3().setFromObject(root), size=box.getSize(new THREE.Vector3());
+  const sc=1.75/size.y; root.scale.setScalar(sc);
+  const byName={}; root.traverse(o=>{ if(o.isBone) byName[o.name]=o; });
+  const map={hips:'Skeleton_torso_joint_1',spine1:'Skeleton_torso_joint_2',spine2:'torso_joint_3',
+    neck:'Skeleton_neck_joint_1',head:'Skeleton_neck_joint_2',
+    shL:'Skeleton_arm_joint_L__4_',uaL:'Skeleton_arm_joint_L__3_',faL:'Skeleton_arm_joint_L__2_',
+    shR:'Skeleton_arm_joint_R',uaR:'Skeleton_arm_joint_R__2_',faR:'Skeleton_arm_joint_R__3_',
+    thL:'leg_joint_L_1',snL:'leg_joint_L_2',ftL:'leg_joint_L_3',toL:'leg_joint_L_5',
+    thR:'leg_joint_R_1',snR:'leg_joint_R_2',ftR:'leg_joint_R_3',toR:'leg_joint_R_5'};
+  const bones={}; for(const k in map) bones[k]=byName[map[k]];
+  window.__hier=['shL','uaL','faL','hips','spine1','thL','snL'].map(k=>k+'>'+(bones[k]&&bones[k].parent?bones[k].parent.name:'?')).join(' | ');
+  if(bones.head) bones.head.scale.setScalar(0.02);
+
+  let bodyMesh=null; root.traverse(o=>{ if(o.isSkinnedMesh && !bodyMesh) bodyMesh=o; });
+  const skinMat=new THREE.MeshStandardMaterial({color:0xe0bb96,roughness:0.85,metalness:0});
+  if(bodyMesh) bodyMesh.material=skinMat;
+  root.updateMatrixWorld(true);
+
+  const REST=new Map(); root.traverse(o=>{ if(o.isBone) REST.set(o,o.quaternion.clone()); });
+  function resetPose(){ for(const [b,q] of REST) b.quaternion.copy(q); root.position.set(0,0,0); root.updateMatrixWorld(true); }
+  function rotW(b,ax,ang){
+    if(!b||Math.abs(ang)<1e-6) return;
+    b.updateWorldMatrix(true,false);
+    const pq=b.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+    const wq=b.getWorldQuaternion(new THREE.Quaternion());
+    const dq=new THREE.Quaternion().setFromAxisAngle(AX[ax],ang);
+    b.quaternion.copy(pq.multiply(dq.multiply(wq)));
+    root.updateMatrixWorld(true);
+  }
+  function bpos(k){ const v=new THREE.Vector3(); bones[k].getWorldPosition(v); return v; }
+
+  /* ---------- الثوب: تنّورة مخروطية + كمّين واسعين، مربوطة بنفس الهيكل ---------- */
+  const skinBones=[bones.hips,bones.spine1,bones.thL,bones.thR,bones.snL,bones.snR,bones.uaL,bones.uaR,bones.faL,bones.faR].filter(Boolean);
+  const skinIdx=skinBones.map(b=>bodyMesh.skeleton.bones.indexOf(b));
+  const skinPos=skinBones.map(b=>{const v=new THREE.Vector3(); b.getWorldPosition(v); return v;});
+  const bodyWorld=bodyMesh.matrixWorld.clone();
+  const invBody=bodyWorld.clone().invert();
+
+  /* أوزان الجلد تُنسخ من أقرب رأس في الجسم نفسه — يضمن نفس التشوّه */
+  const bodyVerts=(function(){
+    const g=bodyMesh.geometry, P=g.attributes.position, SI=g.attributes.skinIndex, SW=g.attributes.skinWeight;
+    const arr=[]; const v=new THREE.Vector3();
+    for(let i=0;i<P.count;i++){
+      v.set(P.getX(i),P.getY(i),P.getZ(i)).applyMatrix4(bodyWorld);
+      arr.push({x:v.x,y:v.y,z:v.z,
+        si:[SI.getX(i),SI.getY(i),SI.getZ(i),SI.getW(i)],
+        sw:[SW.getX(i),SW.getY(i),SW.getZ(i),SW.getW(i)]});
+    }
+    return arr;
+  })();
+
+  function skinGeo(worldPositions, index, keys, rigid){
+    const n=worldPositions.length;
+    const p=new Float32Array(n*3), si=new Uint16Array(n*4), sw=new Float32Array(n*4);
+    const v=new THREE.Vector3();
+    for(let i=0;i<n;i++){
+      v.copy(worldPositions[i]);
+      let best=0, bd=Infinity;
+      for(let k=0;k<bodyVerts.length;k++){
+        const b=bodyVerts[k];
+        const d=(b.x-v.x)**2+(b.y-v.y)**2+(b.z-v.z)**2;
+        if(d<bd){ bd=d; best=k; }
+      }
+      const src=bodyVerts[best];
+      for(let j=0;j<4;j++){ si[i*4+j]=src.si[j]; sw[i*4+j]=src.sw[j]; }
+      const lp=v.clone().applyMatrix4(invBody);
+      p[i*3]=lp.x; p[i*3+1]=lp.y; p[i*3+2]=lp.z;
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(p,3));
+    geo.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));
+    geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));
+    geo.setIndex(index);
+    geo.computeVertexNormals();
+    return geo;
+  }
+  function ring(n,r,y,zs,cz){ const a=[]; for(let i=0;i<n;i++){ const t=i/n*Math.PI*2; a.push(V(Math.sin(t)*r, y, Math.cos(t)*r*zs+(cz||0))); } return a; }
+  function stitch(idx, base, n){ for(let i=0;i<n;i++){ const a=base+i, b=base+(i+1)%n, c=base+n+i, d=base+n+(i+1)%n; idx.push(a,c,b, b,c,d); } }
+
+  const ONLY=Q.get('only')||'';
+  const garmentMat=new THREE.MeshStandardMaterial({color:0xf7f2e8,roughness:0.96,metalness:0,side:THREE.DoubleSide});
+  function makeGarment(geo,tag){
+    if(ONLY && ONLY!==tag) return null;
+    const m=new THREE.SkinnedMesh(geo,garmentMat);
+    m.bind(bodyMesh.skeleton, bodyMesh.bindMatrix);
+    m.matrixAutoUpdate=false; m.matrix.copy(bodyMesh.matrix);
+    m.castShadow=true; m.receiveShadow=true; m.frustumCulled=false;
+    bodyMesh.parent.add(m);
+    return m;
+  }
+
+  /* صدر الثوب: جسم أنبوبي من الوسط للكتف + كتفين كرويين */
+  (function torso(){
+    const N=20, RINGS=[[1.00,0.168,0.78],[1.10,0.175,0.78],[1.22,0.185,0.76],[1.32,0.192,0.74],[1.39,0.180,0.72],[1.43,0.125,0.70]];
+    const pos=[], idx=[];
+    RINGS.forEach(r=>{ ring(N,r[1],r[0],r[2],0.01).forEach(p=>pos.push(p)); });
+    for(let i=0;i<RINGS.length-1;i++) stitch(idx,i*N,N);
+    makeGarment(skinGeo(pos,idx,['hips','spine1']),'torso');
+  })();
+  (function shoulders(){
+    ['L','R'].forEach(side=>{
+      const c=bpos('sh'+side), R=0.100, N=14, LAT=9;
+      const pos=[], idx=[];
+      for(let jl=0;jl<=LAT;jl++){
+        const th=jl/LAT*Math.PI, rr=Math.sin(th)*R, yy=Math.cos(th)*R*0.95;
+        for(let k=0;k<N;k++){ const t=k/N*Math.PI*2;
+          pos.push(V(c.x+Math.sin(t)*rr, c.y+yy, c.z+Math.cos(t)*rr));
+        }
+      }
+      for(let jl=0;jl<LAT;jl++) stitch(idx,jl*N,N);
+      makeGarment(skinGeo(pos,idx,['ua'+side],true),'sh'+side);
+    });
+  })();
+
+  /* تنّورة الثوب: من الوسط للكاحل */
+  (function skirt(){
+    const N=16, RINGS=[[1.07,0.152,0.80],[0.94,0.188,0.82],[0.74,0.215,0.85],[0.52,0.235,0.88],[0.30,0.252,0.90],[0.13,0.258,0.92],[0.09,0.250,0.92]];
+    const pos=[], idx=[];
+    RINGS.forEach(r=>{ ring(N,r[1],r[0],r[2],0).forEach(p=>pos.push(p)); });
+    for(let i=0;i<RINGS.length-1;i++) stitch(idx,i*N,N);
+    makeGarment(skinGeo(pos,idx,['hips','thL','thR','snL','snR']),'skirt');
+  })();
+
+  /* كمّين واسعين: من الكتف لآخر الكوع */
+  (function sleeves(){
+    ['L','R'].forEach(side=>{
+      const sh=bpos('sh'+side), el=bpos('fa'+side);
+      const dir=el.clone().sub(sh); const len=dir.length(); dir.normalize();
+      const up=V(0,1,0);
+      const sideV=new THREE.Vector3().crossVectors(dir,up).normalize();
+      const upV=new THREE.Vector3().crossVectors(sideV,dir).normalize();
+      const pos=[], idx=[], N=12;
+      const steps=[[-0.02,0.060],[0.22,0.088],[0.58,0.094],[0.88,0.086]];
+      steps.forEach(st=>{
+        const c=sh.clone().addScaledVector(dir,len*st[0]);
+        for(let i=0;i<N;i++){ const t=i/N*Math.PI*2;
+          pos.push(c.clone().addScaledVector(sideV,Math.sin(t)*st[1]).addScaledVector(upV,Math.cos(t)*st[1]*0.92));
+        }
+      });
+      for(let i=0;i<steps.length-1;i++) stitch(idx,i*N,N);
+      const gg=skinGeo(pos,idx,['sh'+side,'ua'+side,'fa'+side]);
+      if(side==='L'){
+        const si2=gg.attributes.skinIndex.array, sw2=gg.attributes.skinWeight.array;
+        const nm=i=>bodyMesh.skeleton.bones[si2[i*4]].name.slice(-14)+':'+sw2[i*4].toFixed(2);
+        window.__diag='len='+len.toFixed(2)+' v0 '+nm(0)+' | vEnd '+nm(pos.length-1)+' | uaL='+skinIdx[skinBones.indexOf(bones.uaL)]+' faL='+skinIdx[skinBones.indexOf(bones.faL)];
+      }
+      makeGarment(gg,'sleeve');
+    });
+  })();
+
+  /* ياقة بسيطة */
+  (function collar(){
+    const n=bpos('neck'), c=V(n.x,n.y-0.055,n.z), pos=[], idx=[], N=16;
+    [0.055,0.085].forEach((r,k)=>{ for(let i=0;i<N;i++){ const t=i/N*Math.PI*2; pos.push(V(c.x+Math.sin(t)*r, c.y+k*0.045, c.z+Math.cos(t)*r*0.85)); } });
+    stitch(idx,0,N);
+    makeGarment(skinGeo(pos,idx,['spine1','neck']),'collar');
+  })();
+
+  /* ---------- الرأس: كرة جلد + طاقية/حجاب، مربوطة برقبة ---------- */
+  const neckB=bones.neck, neckWorldPos=new THREE.Vector3(); neckB.getWorldPosition(neckWorldPos);
+  const headB=bones.head, headWorldPos=new THREE.Vector3(); headB.getWorldPosition(headWorldPos);
+  const headCenter=headWorldPos.clone().add(V(0,0.095,0.005));
+  const headGrp=new THREE.Group();
+  const hq=headB.getWorldQuaternion(new THREE.Quaternion()).invert();
+  headGrp.quaternion.copy(hq);
+  const local=headB.worldToLocal(headCenter.clone());
+  headGrp.position.copy(local);
+  headGrp.scale.setScalar(1/(headB.scale.x||1));
+  headB.add(headGrp);
+
+  const sphere=new THREE.Mesh(new THREE.SphereGeometry(0.108,36,26),skinMat);
+  sphere.castShadow=true; headGrp.add(sphere);
+  const neckTube=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.062,0.16,20,1,true),skinMat);
+  neckTube.position.y=-0.10; neckTube.castShadow=true; headGrp.add(neckTube);
+
+  if(SEX==='m'){
+    const cap=new THREE.Mesh(new THREE.SphereGeometry(0.110,32,18,0,Math.PI*2,0,Math.PI*0.34),
+      new THREE.MeshStandardMaterial({color:0xf2efe6,roughness:0.95}));
+    cap.position.y=0.006; cap.castShadow=true; headGrp.add(cap);
+  }else{
+    const hij=new THREE.Mesh(new THREE.SphereGeometry(0.126,36,26),
+      new THREE.MeshStandardMaterial({color:0xb9c3cc,roughness:0.98,metalness:0}));
+    hij.scale.set(1.02,1.14,1.06); hij.position.set(0,0.012,-0.022); hij.castShadow=true; headGrp.add(hij);
+    /* فتحة الوجه: رقعة جلد بيضاوية */
+    const face=new THREE.Mesh(new THREE.SphereGeometry(0.080,28,20),skinMat);
+    face.scale.set(1,1.20,0.52); face.position.set(0,0.0,0.090); headGrp.add(face);
+    /* دراب على الكتفين */
+    const drape=new THREE.Mesh(new THREE.CylinderGeometry(0.072,0.158,0.27,24,1,true),
+      new THREE.MeshStandardMaterial({color:0xb9c3cc,roughness:0.98,metalness:0,side:THREE.DoubleSide}));
+    drape.position.set(0,-0.185,-0.02); drape.scale.z=0.88; drape.castShadow=true; headGrp.add(drape);
+  }
+  root.updateMatrixWorld(true);
+
+  /* ---------- الأوضاع ---------- */
+  const CONTACTS=['toL','toR','snL','snR'];
+  function groundOn(keys){
+    root.position.set(0,0,0); root.updateMatrixWorld(true);
+    let m=Infinity; keys.forEach(k=>{ if(bones[k]) m=Math.min(m,bpos(k).y); });
+    if(isFinite(m)){ root.position.y-=m; root.updateMatrixWorld(true); }
+  }
+  function handTip(side){
+    const fa=bpos('fa'+side), ua=bpos('ua'+side);
+    const d=fa.clone().sub(ua).normalize();
+    return fa.clone().addScaledVector(d,0.115);
+  }
+  function forehead(){
+    const p=new THREE.Vector3(); headGrp.getWorldPosition(p);
+    const q=new THREE.Quaternion(); headGrp.getWorldQuaternion(q);
+    return p.clone().add(V(0,0.015,0.098).applyQuaternion(q));
+  }
+
+  const SPEC={
+    qiyam:{ fixed:true,
+      spec:[{p:['uaL'],ax:'z',opp:false},{p:['uaR'],ax:'z',opp:false},{p:['faL'],ax:'z',opp:false},{p:['faR'],ax:'z',opp:false}],
+      init:[-1.43,1.43,-0.08,0.08], ground:['toL','toR','ftL','ftR'] },
+    sujud2:{ fixed:true,
+      spec:[{p:['hips'],ax:'x',opp:false},{p:['spine1'],ax:'x',opp:false},{p:['neck'],ax:'x',opp:false},
+            {p:['thL','thR'],ax:'x',opp:false},{p:['snL','snR'],ax:'x',opp:false},
+            {p:['uaL','uaR'],ax:'z',opp:true},{p:['uaL','uaR'],ax:'x',opp:false},
+            {p:['faL','faR'],ax:'x',opp:false}],
+      init:[1.45,0.40,0.95,-1.50,1.60,-1.45,-1.20,0.85], ground:['toL','toR','snL','snR'] },
+    face2:{ fixed:true, aimArms:{elbow:[0.275,1.20,0.00], hand:[0.080,1.465,0.165]},
+      spec:[], init:[], ground:['toL','toR','ftL','ftR'] }
+  };
+
+  function applyPose(vals,def){
+    resetPose();
+    (def.spec||[]).forEach((sp,i)=>{
+      const a=vals[i];
+      if(sp.p.length===2){ rotW(bones[sp.p[0]],sp.ax,a); rotW(bones[sp.p[1]],sp.ax, sp.opp? -a : a); }
+      else rotW(bones[sp.p[0]],sp.ax,a);
+    });
+    root.updateMatrixWorld(true);
+    if(def.aimArms){
+      const A=def.aimArms;
+      ['L','R'].forEach(sd=>{
+        const sg=sd==='L'?1:-1;
+        aimBone(root,bones['ua'+sd],V(sg*A.elbow[0],A.elbow[1],A.elbow[2]));
+        aimBone(root,bones['fa'+sd],V(sg*A.hand[0],A.hand[1],A.hand[2]));
+      });
+      root.updateMatrixWorld(true);
+    }
+    groundOn(def.ground);
+  }
+
+  const def=SPEC[POSE];
+  const AIMED=false;
+  function measure(){
+    const fh=forehead(), hL=handTip('L'), hR=handTip('R');
+    return {hipY:bpos('hips').y, hipZ:bpos('hips').z, fhY:fh.y, fhZ:fh.z,
+      hLY:hL.y, hLZ:hL.z, hLX:hL.x, hRY:hR.y, hRZ:hR.z, hRX:hR.x,
+      kneeY:bpos('snL').y, headY:bpos('head').y};
+  }
+  function cost(vals){
+    applyPose(vals,def);
+    const m=measure(); let c=0;
+    if(POSE==='sujud'){
+      c+=8*(m.fhY-0.035)**2 + 2*(m.fhZ-0.42)**2;
+      c+=8*(m.hLY-0.03)**2 + 8*(m.hRY-0.03)**2;
+      c+=3*((m.hLZ-0.50)**2+(m.hRZ-0.50)**2);
+      c+=4*((Math.abs(m.hLX)-0.30)**2+(Math.abs(m.hRX)-0.30)**2);
+      c+=4*(m.kneeY-0.06)**2 + 2*(m.hipY-0.42)**2;
+    } else if(POSE==='face'){
+      c+=10*((m.hLY-1.44)**2+(m.hRY-1.44)**2);
+      c+=8*((m.hLZ-0.14)**2+(m.hRZ-0.14)**2);
+      c+=6*((Math.abs(m.hLX)-0.085)**2+(Math.abs(m.hRX)-0.085)**2);
+    } else {
+      c+=10*((Math.abs(m.hLX)-0.20)**2+(Math.abs(m.hRX)-0.20)**2);
+      c+=6*((m.hLY-0.78)**2+(m.hRY-0.78)**2);
+    }
+    return c;
+  }
+
+  let vals=def.init.slice();
+  if(AIMED||def.fixed){ /* وضع ثابت */ }
+  else if(ANG.length===vals.length) vals=ANG.slice();
+  else if(POSE!=='qiyam'){
+    let best=cost(vals), step=0.45;
+    for(let it=0; it<70; it++){
+      let imp=false;
+      for(let k=0;k<vals.length;k++){
+        for(const s of [step,-step]){
+          const t=vals.slice(); t[k]+=s;
+          const sp=def.spec[k];
+          if(sp.lo!==undefined) t[k]=Math.max(sp.lo,Math.min(sp.hi,t[k]));
+          const c=cost(t);
+          if(c<best-1e-5){ best=c; vals=t; imp=true; }
+        }
+      }
+      if(!imp) step*=0.6;
+      if(step<0.004) break;
+    }
+  }
+  if(!AIMED) applyPose(vals,def); else { root.updateMatrixWorld(true); groundOn(CONTACTS); }
+
+  const holder=new THREE.Group(); holder.add(root);
+  const scene=new THREE.Scene(); scene.background=new THREE.Color(0xe8e3d8); scene.add(holder);
+  const r=new THREE.WebGLRenderer({canvas:cv,antialias:true}); r.setSize(700,800,false);
+  r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap;
+  r.outputColorSpace=THREE.SRGBColorSpace; r.toneMapping=THREE.ACESFilmicToneMapping;
+  const L=new THREE.DirectionalLight(0xfff6ea,2.1); L.position.set(2.4,4.2,3.0); L.castShadow=true;
+  L.shadow.mapSize.set(1024,1024); L.shadow.radius=4; scene.add(L);
+  scene.add(new THREE.HemisphereLight(0xffffff,0xcfc6b4,1.5));
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(2.4,48),new THREE.MeshStandardMaterial({color:0xdcd6c8,roughness:1}));
+  fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; scene.add(fl);
+  holder.updateMatrixWorld(true);
+
+  const m=measure();
+  dbg.textContent='pose='+POSE+' sex='+SEX+'\n'+JSON.stringify(m,(k,v)=>typeof v==='number'?+v.toFixed(3):v)+'\nvals='+vals.map(x=>+x.toFixed(2)).join(',');
+  document.title='DONE '+(window.__diag||'')+' ## '+(window.__hier||'');
+
+  const cam=new THREE.PerspectiveCamera(34,700/800,0.1,40);
+  if(POSE.startsWith('sujud')){ cam.position.set(2.05,1.15,2.75); cam.lookAt(0,0.26,0.16); }
+  else { cam.position.set(1.9,1.6,2.9); cam.lookAt(0,0.95,0); }
+  r.render(scene,cam);
+ } catch(e){ document.title='ERR2 '+e.message; } });
+</script></body></html>

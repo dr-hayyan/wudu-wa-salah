@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><title>f2</title></head><body style="margin:0;background:#e8e3d8">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { loadFigure } from './assets/js/fig-cesium.js';
+import { POSES5 } from './assets/js/human.js';
+import { makePoser } from './assets/js/fig-cesium.js';
+
+const Q = new URLSearchParams(location.search);
+const SEX = Q.get('sex') || 'm';
+const POSE = Q.get('pose') || 'qiyam';
+const LANG = Q.get('lang') || 'ar';
+
+const cv = document.createElement('canvas'); cv.width = 700; cv.height = 800; document.body.appendChild(cv);
+window.onerror = (m, u, l) => { document.title = 'ERR ' + m + ' @' + l; };
+
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setSize(700, 800, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe8e3d8);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xcfc6b4, 1.35));
+const key = new THREE.DirectionalLight(0xfff6ea, 2.1);
+key.position.set(2.6, 4.4, 2.8); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+key.shadow.camera.near = 1; key.shadow.camera.far = 14;
+key.shadow.camera.left = -3; key.shadow.camera.right = 3; key.shadow.camera.top = 3; key.shadow.camera.bottom = -3;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xe6ddcb, 0.75); rim.position.set(-3, 2.4, -3); scene.add(rim);
+
+const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 64), new THREE.MeshStandardMaterial({ color: 0xe3dccb, roughness: 1 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+/* سجادة */
+const rugMat = new THREE.MeshStandardMaterial({ color: 0x2f5d52, roughness: 0.95 });
+const rug = new THREE.Mesh(new THREE.PlaneGeometry(1.70, 2.40), rugMat);
+rug.rotation.x = -Math.PI / 2; rug.position.y = 0.004; rug.receiveShadow = true; scene.add(rug);
+const border = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 2.22), new THREE.MeshStandardMaterial({ color: 0x25524a, roughness: 0.95 }));
+border.rotation.x = -Math.PI / 2; border.position.y = 0.006; border.receiveShadow = true; scene.add(border);
+
+const camera = new THREE.PerspectiveCamera(34, 700 / 800, 0.1, 60);
+camera.position.set(2.35, 1.75, 3.35);
+camera.lookAt(0, 0.92, 0);
+
+const dbg = document.createElement('div');
+dbg.style.cssText = (Q.get('dbg') ? 'position:fixed;left:0;top:0;font:10px monospace;color:#111;background:#ffffffcc;padding:3px;white-space:pre;z-index:9' : 'display:none');
+document.body.appendChild(dbg);
+
+const LOG = [];
+const dbgEl = () => dbg;
+window.addEventListener('unhandledrejection', e => { document.title = 'REJ ' + (e.reason && e.reason.message ? e.reason.message : e.reason); });
+LOG.push('start');
+loadFigure({ url: './assets/models/cesium-man.glb', gender: SEX === 'f' ? 'female' : 'male' }).then(fig => {
+  LOG.push('loaded');
+  scene.add(fig.root);
+  const pose = POSES5[POSE] || POSES5.qiyam;
+  const p = { aim: {}, drop: pose.drop || 0, tweak: pose.tweak };
+  for (const k in pose.aim) p.aim[k] = pose.aim[k].clone();
+  const applyPose = makePoser(fig);
+  const restLines = [];
+  for (const k of ['hips','spine1','neck','head','shL','uaL','faL','thL','snL']) {
+    const v = new THREE.Vector3(); fig.bones[k].getWorldPosition(v);
+    restLines.push('REST ' + k + ' ' + v.toArray().map(n=>n.toFixed(2)).join(','));
+  }
+  applyPose(p);
+  const b = fig.bones;
+  const lines = [];
+  lines.push('rootScale ' + fig.root.scale.x.toFixed(3) + ' rootRot ' + fig.root.rotation.x.toFixed(2) + ',' + fig.root.rotation.y.toFixed(2) + ',' + fig.root.rotation.z.toFixed(2));
+  const wp = k => { const v = new THREE.Vector3(); b[k].getWorldPosition(v); return v; };
+  for (const k of ['hips','spine1','spine2','neck','head','shL','uaL','faL','thL','snL','ftL']) {
+    if (!b[k]) { lines.push(k + ' MISSING'); continue; }
+    const p0 = wp(k);
+    const q = b[k].getWorldQuaternion(new THREE.Quaternion());
+    const up = new THREE.Vector3(0,1,0).applyQuaternion(q);
+    let cd = 'none';
+    if (b[k].children && b[k].children.length) {
+      const c = b[k].children[0];
+      const cp = new THREE.Vector3(); c.getWorldPosition(cp);
+      cd = cp.sub(p0).normalize().toArray().map(v=>v.toFixed(2)).join(',');
+    }
+    lines.push(k.padEnd(6) + ' p ' + p0.toArray().map(v=>v.toFixed(2)).join(',') + ' | +Y ' + up.toArray().map(v=>v.toFixed(2)).join(',') + ' | toChild ' + cd);
+  }
+  document.title = 'OK ' + POSE;
+  renderer.render(scene, camera);
+dbg.textContent += '\nLOG ' + LOG.join(',');
+}).catch(e => { LOG.push('catch ' + e.message); dbg.textContent = LOG.join(' | '); document.title = 'ERR ' + e.message; });
+</script>
+</body></html>
