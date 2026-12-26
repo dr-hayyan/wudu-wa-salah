@@ -141,95 +141,28 @@ const CONTENT = {
         { id: 'four', name: 'مثال: أربع ركعات', rakaat: 4, note: 'كتطوّع أو سنّة' }
       ],
       steps: {
-        'niyyah': {
-          id: 'salah-01',
-          title: 'استقبال القبلة والنيّة',
-          text: 'استقبل القبلة قائمًا، وانوِ الصلاة التي تريدها بقلبك.',
-          fig: 'qiyam'
-        },
-        'takbir': {
-          id: 'salah-02',
-          title: 'تكبيرة الإحرام',
-          text: 'ارفع يديك حذو منكبيك أو أطراف أذنيك، وقل: الله أكبر. وبها تدخل في الصلاة.',
-          fig: 'takbir',
-          dua: 'الله أكبر'
-        },
-        'qiyam': {
-          id: 'salah-03',
-          title: 'القيام والقراءة',
-          text: 'ضع يدك اليمنى على اليسرى على صدرك، واقرأ دعاء الاستفتاح ثم الفاتحة ثم سورة قصيرة.',
-          fig: 'qiyam',
-          dua: 'سبحانك اللهم وبحمدك، وتبارك اسمك، وتعالى جدّك، ولا إله غيرك.',
-          tip: 'الفاتحة ركن في كل ركعة، ثم تقرأ بعدها ما تيسّر.'
-        },
-        'ruku': {
-          id: 'salah-04',
-          title: 'الركوع',
-          text: 'كبّر واركع، وضع يديك على ركبتيك، وامدد ظهرك حتى يستوي، وقل: سبحان ربي العظيم، ثلاثًا.',
-          fig: 'ruku'
-        },
-        'rise': {
-          id: 'salah-05',
-          title: 'الاعتدال من الركوع',
-          text: 'ارفع رأسك وقل: سمع الله لمن حمده، فإذا استويت قائمًا قل: ربنا ولك الحمد.',
-          fig: 'rise',
-          dua: 'سمع الله لمن حمده، ربنا ولك الحمد'
-        },
-        'sujud': {
-          id: 'salah-06',
-          title: 'السجود',
-          text: 'كبّر واسجد على سبعة أعضاء: الجبهة والأنف، والكفّين، والركبتين، وأطراف القدمين، وقل: سبحان ربي الأعلى، ثلاثًا.',
-          fig: 'sujud',
-          tip: 'تمكّن من الأرض واطمئن، ولا تقرأ القرآن ساجدًا.'
-        },
-        'jalsa': {
-          id: 'salah-07',
-          title: 'الجلوس بين السجدتين',
-          text: 'كبّر واجلس مطمئنًا، وقل: رب اغفر لي.',
-          fig: 'jalsa',
-          dua: 'رب اغفر لي'
-        },
-        'sujud2': {
-          id: 'salah-08',
-          title: 'السجود الثاني',
-          text: 'كبّر واسجد مرة أخرى، وقل فيه كما قلت في السجود الأول.',
-          fig: 'sujud'
-        },
-        'standup': {
-          id: 'salah-09',
-          title: 'القيام للركعة التالية',
-          text: 'كبّر وانهض إلى الركعة التالية، واقرأ الفاتحة، ولا تُعِد دعاء الاستفتاح.',
-          fig: 'rise',
-          tip: 'لا يُشرع رفع اليدين عند القيام لكل ركعة.'
-        },
-        'tashahhud1': {
-          id: 'salah-10',
-          title: 'التشهد الأول',
-          text: 'اجلس مفترشًا، واقرأ التشهد سرًّا، ثم قم إلى الركعة الثالثة.',
-          fig: 'jalsa',
-          dua: 'التحيات لله، والصلوات، والطيبات، السلام عليك أيها النبي ورحمة الله وبركاته، السلام علينا وعلى عباد الله الصالحين، أشهد أن لا إله إلا الله، وأشهد أن محمدًا عبده ورسوله.'
-        },
-        'tashahhud2': {
-          id: 'salah-11',
-          title: 'التشهد الأخير والصلاة على النبي',
-          text: 'اجلس متوركًا، واقرأ التشهد، ثم صلّ على النبي ﷺ.',
-          fig: 'tashahhud',
-          dua: 'اللهم صل على محمد وعلى آل محمد، كما صليت على إبراهيم وعلى آل إبراهيم، إنك حميد مجيد. اللهم بارك على محمد وعلى آل محمد، كما باركت على إبراهيم وعلى آل إبراهيم، إنك حميد مجيد.'
-        },
-        'dua': {
-          id: 'salah-12',
-          title: 'الدعاء قبل السلام',
-          text: 'استعذ بالله من أربع، ثم ادعُ لنفسك بما شئت من الدعاء الوارد.',
-          fig: 'tashahhud',
-          dua: 'اللهم إني أعوذ بك من عذاب جهنم، ومن عذاب القبر، ومن فتنة المحيا والممات، ومن شر فتنة المسيح الدجال.'
-        },
-        'salam': {
-          id: 'salah-13',
-          title: 'التسليم',
-          text: 'سلّم عن يمينك: السلام عليكم ورحمة الله، ثم عن يسارك مثل ذلك. وبها تخرج من الصلاة.',
-          fig: 'salam',
-          dua: 'السلام عليكم ورحمة الله'
-        }
+        'niyyah': { id: 'salah-01', title: 'استقبال القبلة والنية', text: 'استقبل القبلة قائمًا، وانوِ الصلاة التي تريدها بقلبك، ولا تنطق النية.', fig: 'qiyam' },
+        'takbir': { id: 'salah-02', title: 'تكبيرة الإحرام', text: 'ارفع يديك حذو منكبيك أو أطراف أذنيك، وبطن الكفين إلى القبلة، وقل: الله أكبر.', fig: 'takbir', dua: 'الله أكبر' },
+        'hands': { id: 'salah-03', title: 'وضع اليدين على الصدر', text: 'ضع كفّك اليمنى على كفّك اليسرى، وضعهما على صدرك.', fig: 'qiyam' },
+        'istiftah': { id: 'salah-04', title: 'دعاء الاستفتاح', text: 'اقرأ دعاء الاستفتاح سرًّا قبل القراءة.', fig: 'qiyam', dua: 'سبحانك اللهم وبحمدك، وتبارك اسمك، وتعالى جدّك، ولا إله غيرك.' },
+        'taawwudh': { id: 'salah-05', title: 'الاستعاذة والبسملة', text: 'قل سرًّا: أعوذ بالله من الشيطان الرجيم، ثم: بسم الله الرحمن الرحيم.', fig: 'qiyam' },
+        'fatiha': { id: 'salah-06', title: 'قراءة الفاتحة همسًا', text: 'اقرأ الفاتحة آية آية بهمس، فإذا وصلت إلى آخرها قل: آمين.', fig: 'qiyam', tip: 'الفاتحة ركن في كل ركعة، والقراءة تكون همسًا في الصلاة السرّية.' },
+        'surah': { id: 'salah-07', title: 'قراءة سورة قصيرة', text: 'اقرأ بعد الفاتحة سورة قصيرة، مثل سورة الإخلاص أو الكوثر.', fig: 'qiyam' },
+        'ruku': { id: 'salah-08', title: 'الركوع', text: 'كبّر واركع، وضع كفّيك على ركبتيك، وفرّج أصابعك، وامدد ظهرك حتى يستوي.', fig: 'ruku' },
+        'tasbihRuku': { id: 'salah-09', title: 'تسبيح الركوع', text: 'قل في ركوعك ثلاثًا، واطمئن فيه.', fig: 'ruku', dua: 'سبحان ربي العظيم' },
+        'rise': { id: 'salah-10', title: 'الرفع من الركوع', text: 'ارفع رأسك من الركوع قائلًا، وارفع يديك حذو منكبيك.', fig: 'rise', dua: 'سمع الله لمن حمده' },
+        'itidal': { id: 'salah-11', title: 'الاعتدال والاطمئنان', text: 'استوِ قائمًا مطمئنًا حتى يعود كل عضو إلى مكانه.', fig: 'rise', dua: 'ربنا ولك الحمد' },
+        'sujud': { id: 'salah-12', title: 'السجود', text: 'كبّر واسجد على سبعة أعظم: الجبهة والأنف، والكفّين، والركبتين، وأطراف القدمين. والكفان حذو المنكبين، وفرّج بين فخذيك، ولا ترفع ذراعيك عن الأرض.', fig: 'sujud', tip: 'تمكّن من الأرض واطمئن، ولا تقرأ القرآن ساجدًا.' },
+        'tasbihSujud': { id: 'salah-13', title: 'تسبيح السجود', text: 'قل في سجودك ثلاثًا.', fig: 'sujud', dua: 'سبحان ربي الأعلى' },
+        'jalsa': { id: 'salah-14', title: 'الجلوس بين السجدتين', text: 'كبّر واجلس مطمئنًا: افرش رجلك اليسرى وانصب اليمنى، وضع يديك على فخذيك.', fig: 'jalsa', dua: 'رب اغفر لي' },
+        'sujud2': { id: 'salah-15', title: 'السجود الثاني', text: 'كبّر واسجد مرة أخرى كالسجود الأول، وقل فيه كما قلت.', fig: 'sujud' },
+        'standup': { id: 'salah-16', title: 'القيام للركعة التالية', text: 'كبّر وانهض إلى الركعة التالية، واقرأ الفاتحة، ولا تُعِد دعاء الاستفتاح.', fig: 'rise', tip: 'لا يُشرع رفع اليدين عند القيام لكل ركعة.' },
+        'tashahhud1': { id: 'salah-17', title: 'التشهد الأول', text: 'اجلس مفترشًا، وضع يدك اليمنى على فخذك الأيمن واقبض أصابعك إلا السبابة تشير بها، واليسرى على فخذك الأيسر، واقرأ التشهد سرًّا.', fig: 'tashahhud', dua: 'التحيات لله، والصلوات، والطيبات، السلام عليك أيها النبي ورحمة الله وبركاته، السلام علينا وعلى عباد الله الصالحين، أشهد أن لا إله إلا الله، وأشهد أن محمدًا عبده ورسوله.' },
+        'tashahhud2': { id: 'salah-18', title: 'التشهد الأخير والإشارة بالسبابة', text: 'اجلس متوركًا في التشهد الأخير، واقرأ التشهد كاملًا، وأشر بالسبابة عند الدعاء.', fig: 'tashahhud', dua: 'التحيات لله، والصلوات، والطيبات، السلام عليك أيها النبي ورحمة الله وبركاته، السلام علينا وعلى عباد الله الصالحين، أشهد أن لا إله إلا الله، وأشهد أن محمدًا عبده ورسوله.' },
+        'ibrahimiyya': { id: 'salah-19', title: 'الصلاة الإبراهيمية', text: 'صلّ على النبي ﷺ بعد التشهد كما ورد.', fig: 'tashahhud', dua: 'اللهم صل على محمد وعلى آل محمد، كما صليت على إبراهيم وعلى آل إبراهيم، إنك حميد مجيد. اللهم بارك على محمد وعلى آل محمد، كما باركت على إبراهيم وعلى آل إبراهيم، إنك حميد مجيد.' },
+        'dua': { id: 'salah-20', title: 'الدعاء قبل السلام', text: 'استعذ بالله من أربع، ثم ادعُ لنفسك بما شئت من الدعاء الوارد.', fig: 'tashahhud', dua: 'اللهم إني أعوذ بك من عذاب جهنم، ومن عذاب القبر، ومن فتنة المحيا والممات، ومن شر فتنة المسيح الدجال.' },
+        'salamR': { id: 'salah-21', title: 'السلام عن اليمين', text: 'التفت عن يمينك وقل: السلام عليكم ورحمة الله.', fig: 'salam' },
+        'salamL': { id: 'salah-22', title: 'السلام عن اليسار', text: 'ثم التفت عن يسارك وقل مثل ذلك، وبها تخرج من الصلاة.', fig: 'salam' }
       },
       notesTitle: 'من فقه الصلاة',
       notes: [
@@ -389,95 +322,28 @@ const CONTENT = {
         { id: 'four', name: 'Ejemplo: cuatro rak\'as', rakaat: 4, note: 'Como oración voluntaria' }
       ],
       steps: {
-        'niyyah': {
-          id: 'salah-01',
-          title: 'Orientarse a la qibla y la intención',
-          text: 'Ponte de pie mirando a la qibla y ten en el corazón la intención de la oración que vas a hacer.',
-          fig: 'qiyam'
-        },
-        'takbir': {
-          id: 'salah-02',
-          title: 'El takbir de apertura',
-          text: 'Levanta las manos a la altura de los hombros o de las orejas y di: Allahu akbar. Con esto entras en la oración.',
-          fig: 'takbir',
-          dua: 'Allahu akbar'
-        },
-        'qiyam': {
-          id: 'salah-03',
-          title: 'De pie, la recitación',
-          text: 'Coloca la mano derecha sobre la izquierda, sobre el pecho, y recita la súplica de apertura, luego la Fatiha y después una sura corta.',
-          fig: 'qiyam',
-          dua: 'Gloria a Ti, oh Allah, y alabanza; bendito es Tu nombre, y exaltado es Tu poder; no hay divinidad excepto Tú.',
-          tip: 'La Fatiha es un pilar en cada rak\'a; después recitas lo que puedas.'
-        },
-        'ruku': {
-          id: 'salah-04',
-          title: 'La inclinación (ruku)',
-          text: 'Di Allahu akbar e inclínate, con las manos sobre las rodillas y la espalda recta, y di: Subhana Rabbi al-Adhim, tres veces.',
-          fig: 'ruku'
-        },
-        'rise': {
-          id: 'salah-05',
-          title: 'Levantarse de la inclinación',
-          text: 'Levanta la cabeza y di: Sami\'a Allahu liman hamidah. Cuando estés erguido, di: Rabbana wa laka al-hamd.',
-          fig: 'rise',
-          dua: 'Sami\'a Allahu liman hamidah, Rabbana wa laka al-hamd'
-        },
-        'sujud': {
-          id: 'salah-06',
-          title: 'La prosternación (suyud)',
-          text: 'Di Allahu akbar y prostérnate sobre siete partes: la frente y la nariz, las manos, las rodillas y las puntas de los pies. Di: Subhana Rabbi al-A\'la, tres veces.',
-          fig: 'sujud',
-          tip: 'Apóyate con firmeza y con calma; en la prosternación no se recita el Corán.'
-        },
-        'jalsa': {
-          id: 'salah-07',
-          title: 'Sentarse entre las dos prosternaciones',
-          text: 'Di Allahu akbar y siéntate con calma, y di: Rabbi ighfir li.',
-          fig: 'jalsa',
-          dua: 'Rabbi ighfir li'
-        },
-        'sujud2': {
-          id: 'salah-08',
-          title: 'La segunda prosternación',
-          text: 'Di Allahu akbar y prostérnate otra vez, diciendo lo mismo que en la primera.',
-          fig: 'sujud'
-        },
-        'standup': {
-          id: 'salah-09',
-          title: 'Levantarse para la rak\'a siguiente',
-          text: 'Di Allahu akbar y ponte de pie para la rak\'a siguiente; recita la Fatiha y no repitas la súplica de apertura.',
-          fig: 'rise',
-          tip: 'No se levantan las manos al ponerse de pie en cada rak\'a.'
-        },
-        'tashahhud1': {
-          id: 'salah-10',
-          title: 'El primer tashahhud',
-          text: 'Siéntate y recita el tashahhud en silencio, luego ponte de pie para la tercera rak\'a.',
-          fig: 'jalsa',
-          dua: 'Las salutaciones son para Allah, y las oraciones y las cosas buenas. La paz sea contigo, oh Profeta, y la misericordia de Allah y Sus bendiciones. La paz sea con nosotros y con los siervos justos de Allah. Atestiguo que no hay divinidad excepto Allah y que Muhammad es Su siervo y Su mensajero.'
-        },
-        'tashahhud2': {
-          id: 'salah-11',
-          title: 'El último tashahhud y la oración por el Profeta',
-          text: 'Siéntate y recita el tashahhud, luego pide bendiciones para el Profeta, que la paz y las bendiciones de Allah sean con él.',
-          fig: 'tashahhud',
-          dua: 'Oh Allah, bendice a Muhammad y a la familia de Muhammad, como bendijiste a Ibrahim y a la familia de Ibrahim. En verdad Tú eres digno de alabanza y glorioso. Oh Allah, colma de bendiciones a Muhammad y a su familia, como colmaste de bendiciones a Ibrahim y a su familia.'
-        },
-        'dua': {
-          id: 'salah-12',
-          title: 'La súplica antes del saludo',
-          text: 'Busca refugio en Allah de cuatro cosas, y luego pide lo que quieras con las súplicas transmitidas.',
-          fig: 'tashahhud',
-          dua: 'Oh Allah, me refugio en Ti del castigo del infierno, del castigo de la tumba, de la prueba de la vida y de la muerte, y del mal de la prueba del falso mesías.'
-        },
-        'salam': {
-          id: 'salah-13',
-          title: 'El saludo final',
-          text: 'Saluda a tu derecha: As-salamu alaykum wa rahmatu Allah, y luego a tu izquierda igual. Con esto sales de la oración.',
-          fig: 'salam',
-          dua: 'As-salamu alaykum wa rahmatu Allah'
-        }
+        'niyyah': { id: 'salah-01', title: 'Orientarse a la qibla y la intención', text: 'Ponte de pie mirando a la qibla y ten en el corazón la intención de la oración que vas a hacer; la intención no se pronuncia.', fig: 'qiyam' },
+        'takbir': { id: 'salah-02', title: 'El takbir inicial', text: 'Sube las manos a la altura de los hombros o de las orejas, con las palmas hacia la qibla, y di: «Al-lahu akbar».', fig: 'takbir', dua: 'Al-lahu akbar' },
+        'hands': { id: 'salah-03', title: 'Las manos sobre el pecho', text: 'Coloca la mano derecha sobre la izquierda, ambas sobre el pecho.', fig: 'qiyam' },
+        'istiftah': { id: 'salah-04', title: 'La súplica de apertura', text: 'Recita en silencio la súplica de apertura antes de la recitación.', fig: 'qiyam', dua: 'Subhanaka Al-lahumma wa bihamdika, wa tabaraka ismuka, wa ta\'ala yadduka, wa la ilaha gairuk.' },
+        'taawwudh': { id: 'salah-05', title: 'La protección y la basmala', text: 'Di en silencio: «A\'udhu bil-lahi min ash-shaitani ar-rayim», y luego: «Bismil-lahi ar-Rahmani ar-Rahim».', fig: 'qiyam' },
+        'fatiha': { id: 'salah-06', title: 'Recitar Al-Fátiha en voz baja', text: 'Recita Al-Fátiha verso por verso, sin alzar la voz, y al terminar di: «Amín».', fig: 'qiyam', tip: 'Al-Fátiha es un pilar en cada rak\'a, y en la oración silenciosa se recita en voz baja.' },
+        'surah': { id: 'salah-07', title: 'Recitar una sura corta', text: 'Después de Al-Fátiha recita una sura corta, como Al-Ijlás o Al-Kawzar.', fig: 'qiyam' },
+        'ruku': { id: 'salah-08', title: 'La inclinación (rukú)', text: 'Di el takbir e inclínate: las manos sobre las rodillas, los dedos separados y la espalda recta.', fig: 'ruku' },
+        'tasbihRuku': { id: 'salah-09', title: 'La alabanza en el rukú', text: 'Di tres veces, con calma en la postura.', fig: 'ruku', dua: 'Subhana Rabbi al-\'Azim' },
+        'rise': { id: 'salah-10', title: 'Levantarse del rukú', text: 'Levanta la cabeza diciendo, y sube las manos a la altura de los hombros.', fig: 'rise', dua: 'Sami\'a Al-lahu liman hamidah' },
+        'itidal': { id: 'salah-11', title: 'Ponerse recto con calma', text: 'Ponte completamente recto y quieto, hasta que cada miembro vuelva a su lugar.', fig: 'rise', dua: 'Rabbaná wa laka al-hamd' },
+        'sujud': { id: 'salah-12', title: 'La prosternación (suyud)', text: 'Di el takbir y prostérnate sobre siete miembros: la frente y la nariz, las manos, las rodillas y las puntas de los pies. Las manos a la altura de los hombros, los muslos separados y los brazos sin pegarse al suelo.', fig: 'sujud', tip: 'Apóyate firmemente en el suelo y quédate quieto; no se recita el Corán en la prosternación.' },
+        'tasbihSujud': { id: 'salah-13', title: 'La alabanza en el suyud', text: 'Di tres veces.', fig: 'sujud', dua: 'Subhana Rabbi al-A\'la' },
+        'jalsa': { id: 'salah-14', title: 'Sentarse entre las dos prosternaciones', text: 'Di el takbir y siéntate con calma: el pie izquierdo extendido y el derecho erguido, las manos sobre los muslos.', fig: 'jalsa', dua: 'Rabbi igfir li' },
+        'sujud2': { id: 'salah-15', title: 'La segunda prosternación', text: 'Di el takbir y prostérnate otra vez como la primera, con la misma alabanza.', fig: 'sujud' },
+        'standup': { id: 'salah-16', title: 'Levantarse para la rak\'a siguiente', text: 'Di el takbir y levántate para la rak\'a siguiente; recita Al-Fátiha y no repitas la súplica de apertura.', fig: 'rise', tip: 'No se suben las manos al levantarse en cada rak\'a.' },
+        'tashahhud1': { id: 'salah-17', title: 'El primer tashahhud', text: 'Siéntate con el pie izquierdo extendido; mano derecha sobre el muslo derecho con los dedos cerrados salvo el índice, y la izquierda sobre el muslo izquierdo. Recita el tashahhud en silencio.', fig: 'tashahhud', dua: 'At-tahiyyatu lil-lahi was-salawatu wat-tayyibat, as-salamu \'alaika ayyuha an-nabiyyu wa rahmatu Al-lahi wa barakatuh, as-salamu \'alaina wa \'ala \'ibadi Al-lahi as-salihin, ash-hadu an la ilaha illa Al-lah, wa ash-hadu anna Muhammadan \'abduhu wa rasuluh.' },
+        'tashahhud2': { id: 'salah-18', title: 'El tashahhud final y el índice', text: 'En el tashahhud final siéntate con la pierna derecha erguida y la izquierda bajo la derecha; recita el tashahhud completo y señala con el índice al suplicar.', fig: 'tashahhud', dua: 'At-tahiyyatu lil-lahi was-salawatu wat-tayyibat, as-salamu \'alaika ayyuha an-nabiyyu wa rahmatu Al-lahi wa barakatuh, as-salamu \'alaina wa \'ala \'ibadi Al-lahi as-salihin, ash-hadu an la ilaha illa Al-lah, wa ash-hadu anna Muhammadan \'abduhu wa rasuluh.' },
+        'ibrahimiyya': { id: 'salah-19', title: 'La súplica de Ibrahim', text: 'Pide bendiciones por el Profeta, que la paz y las bendiciones de Al-lah sean con él, después del tashahhud.', fig: 'tashahhud', dua: 'Al-lahumma salli \'ala Muhammad wa \'ala ali Muhammad, kama sallaita \'ala Ibrahim wa \'ala ali Ibrahim, innaka hamidun mayid. Al-lahumma barik \'ala Muhammad wa \'ala ali Muhammad, kama barakta \'ala Ibrahim wa \'ala ali Ibrahim, innaka hamidun mayid.' },
+        'dua': { id: 'salah-20', title: 'La súplica antes del saludo', text: 'Busca refugio en Al-lah de cuatro cosas y luego suplica lo que quieras de las súplicas transmitidas.', fig: 'tashahhud', dua: 'Al-lahumma inni a\'udhu bika min \'adhabi yahannam, wa min \'adhabi al-qabr, wa min fitnati al-mahya wa al-mamat, wa min sharri fitnati al-masih ad-dayyal.' },
+        'salamR': { id: 'salah-21', title: 'El saludo a la derecha', text: 'Gira la cara a la derecha y di: «As-salamu \'alaikum wa rahmatu Al-lah».', fig: 'salam' },
+        'salamL': { id: 'salah-22', title: 'El saludo a la izquierda', text: 'Luego gira a la izquierda y di lo mismo; con ello sales de la oración.', fig: 'salam' }
       },
       notesTitle: 'Sobre la oración',
       notes: [
@@ -507,20 +373,31 @@ function buildSalahSequence(rakaat) {
     if (r === 1) {
       seq.push({ key: 'niyyah', rak: 1 });
       seq.push({ key: 'takbir', rak: 1 });
+      seq.push({ key: 'hands', rak: 1 });
+      seq.push({ key: 'istiftah', rak: 1 });
+      seq.push({ key: 'taawwudh', rak: 1 });
+      seq.push({ key: 'fatiha', rak: 1 });
+      seq.push({ key: 'surah', rak: 1 });
     } else {
       seq.push({ key: 'standup', rak: r });
+      seq.push({ key: 'fatiha', rak: r });
+      if (r === 2) seq.push({ key: 'surah', rak: r });
     }
-    seq.push({ key: 'qiyam', rak: r });
     seq.push({ key: 'ruku', rak: r });
+    seq.push({ key: 'tasbihRuku', rak: r });
     seq.push({ key: 'rise', rak: r });
+    seq.push({ key: 'itidal', rak: r });
     seq.push({ key: 'sujud', rak: r });
+    seq.push({ key: 'tasbihSujud', rak: r });
     seq.push({ key: 'jalsa', rak: r });
     seq.push({ key: 'sujud2', rak: r });
     if (r === 2 && rakaat > 2) seq.push({ key: 'tashahhud1', rak: r });
   }
   seq.push({ key: 'tashahhud2', rak: rakaat });
+  seq.push({ key: 'ibrahimiyya', rak: rakaat });
   seq.push({ key: 'dua', rak: rakaat });
-  seq.push({ key: 'salam', rak: rakaat });
+  seq.push({ key: 'salamR', rak: rakaat });
+  seq.push({ key: 'salamL', rak: rakaat });
   return seq;
 }
 
