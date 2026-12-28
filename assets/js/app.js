@@ -214,6 +214,11 @@
     return out;
   }
 
+  /* أسماء صور بديلة: خطوات بلا صورة مستقلة تستخدم أقرب صورة موجودة */
+  const FIG_ALIAS = { rise: 'qiyam', salamR: 'salam', salamL: 'salam' };
+  const FIG_MIRROR = { salamL: 1 };
+  const figFile = (prefix, fig) => `assets/img/${prefix}-${FIG_ALIAS[fig] || fig}.webp`;
+
   function toArabicNum(n) {
     return String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
   }
@@ -269,7 +274,7 @@
     const item = seq[i];
     const step = t.salah.steps[item.key];
     const prefix = state.gender === 'female' ? 'f' : 'm';
-    const img = `assets/img/${prefix}-${step.fig}.webp`;
+    const img = figFile(prefix, step.fig);
 
     view.innerHTML = `
       <section class="screen">
@@ -280,7 +285,7 @@
         <div class="player">
           <div class="stage-col">
             <div class="stage" id="stage">
-              <img id="stageImg" src="${img}" alt="">
+              <img id="stageImg" src="${img}" alt=""${FIG_MIRROR[step.fig] ? ' style="transform:scaleX(-1)"' : ''}>
               <div class="veil"></div>
               <span class="badge">${t.ui.stepOf(i + 1, seq.length)}</span>
               <span class="rakbadge">${t.ui.rakAhOf(item.rak, prayer.rakaat)}</span>
@@ -308,7 +313,7 @@
     if (nx) {
       const nStep = t.salah.steps[nx.key];
       const im = new Image();
-      im.src = `assets/img/${prefix}-${nStep.fig}.webp`;
+      im.src = figFile(prefix, nStep.fig);
     }
   }
 

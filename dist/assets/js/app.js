@@ -347,7 +347,7 @@
       <section class="screen finish">
         <div class="tick">${icon('i-check')}</div>
         <h2>${t.ui.done}</h2>
-        <p>${t.ui.doneSub}</p>
+        <p>${sub}</p>
         <div class="row">
           <button class="btn primary" data-action="restart">${icon('i-refresh')} ${t.ui.again}</button>
           <button class="btn ghost" data-nav="home">${t.ui.home}</button>
