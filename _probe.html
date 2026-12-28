@@ -52,5 +52,10 @@
 
 <script src="assets/js/content.js"></script>
 <script src="assets/js/app.js"></script>
-</body>
+<script>
+setTimeout(function(){
+  function r(sel){var e=document.querySelector(sel); if(!e) return sel+':none'; var b=e.getBoundingClientRect(); var cs=getComputedStyle(e); return sel+':'+[b.x,b.y,b.width,b.height].map(Math.round).join(',')+' d='+cs.display+' pos='+cs.position;}
+  document.title=[r('.player'),r('.stage-col'),r('.stage'),r('.pane'),r('.pane h2'),r('footer')].join(' | ');
+},1200);
+</script></body>
 </html>
