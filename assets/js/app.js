@@ -156,13 +156,15 @@
     const t = T();
     const pct = Math.round(((i + 1) / n) * 100);
     let dots = '';
-    for (let k = 0; k < n; k++) {
-      dots += `<button class="dot ${k === i ? 'on' : (k < i ? 'done' : '')}" data-action="goto" data-i="${k}" aria-label="${t.ui.stepOf(k + 1, n)}"></button>`;
+    if (n <= 24) {
+      for (let k = 0; k < n; k++) {
+        dots += `<button class="dot ${k === i ? 'on' : (k < i ? 'done' : '')}" data-action="goto" data-i="${k}" aria-label="${t.ui.stepOf(k + 1, n)}"></button>`;
+      }
     }
     return `<div class="progress">
       <span class="cnt">${t.ui.stepOf(i + 1, n)}</span>
       <span class="bar"><i style="width:${pct}%"></i></span>
-    </div><div class="dots">${dots}</div>`;
+    </div>${dots ? `<div class="dots">${dots}</div>` : ''}`;
   }
 
   function renderWudu() {
