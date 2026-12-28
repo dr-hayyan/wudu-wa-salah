@@ -2,6 +2,11 @@
    المصادر: صفة الوضوء (إسلام سؤال وجواب 11497، نقلًا عن «الملخص الفقهي» للفوزان)
    وصفة الصلاة (إسلام سؤال وجواب 13340، نقلًا عن «صفة صلاة النبي» للألباني). */
 
+/* أرقام عربية-هندية مع علامات عزل حتى لا يقلب bidi ترتيب الأرقام في RTL */
+const AR_DIGITS = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+function toArNum(n) { return String(n).split('').map(c => /[0-9]/.test(c) ? AR_DIGITS[+c] : c).join(''); }
+const RLM = '\u200F';
+
 const CONTENT = {
   ar: {
     code: 'ar',
@@ -27,8 +32,8 @@ const CONTENT = {
       prev: 'السابق',
       listen: 'استمع',
       stop: 'إيقاف',
-      stepOf: (i, n) => `الخطوة ${i} من ${n}`,
-      rakAhOf: (i, n) => `الركعة ${i} من ${n}`,
+      stepOf: (i, n) => `${RLM}الخطوة ${toArNum(i)} من ${toArNum(n)}${RLM}`,
+      rakAhOf: (i, n) => `${RLM}الركعة ${toArNum(i)} من ${toArNum(n)}${RLM}`,
       restart: 'أعد من البداية',
       resume: 'تابع من حيث توقفت',
       home: 'الرئيسية',
